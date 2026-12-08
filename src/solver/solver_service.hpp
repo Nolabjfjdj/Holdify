@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <mutex>
 #include <string>
+#include <utility>
+#include <cstdint>
 #include <thread>
 #include <vector>
 
@@ -15,6 +17,14 @@ enum class State {
     Partial,
     Failed,
     Cancelled
+};
+
+struct Checkpoint {
+    std::uint64_t call = 0;
+    std::size_t index = 0;
+    long long startTick = 0;
+    long long endTick = 0;
+    std::vector<std::pair<long long, int>> edges;
 };
 
 struct Snapshot {
@@ -37,6 +47,8 @@ public:
     bool start(const std::string& levelCsv);
     void cancel();
     Snapshot snapshot() const;
+    bool nextCheckpoint(Checkpoint& checkpoint);
+    bool passCheckpoint(std::uint64_t call, std::size_t index);
 
     Service(const Service&) = delete;
     Service& operator=(const Service&) = delete;
