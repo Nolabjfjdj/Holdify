@@ -1,0 +1,47 @@
+#include "hold_auto.hpp"
+
+#include <cassert>
+#include <string>
+#include <vector>
+
+int main() {
+    using namespace holdify::conversion;
+
+    const std::string original = "level-metadata;1,1,2,0,3,0;";
+    const std::vector<InputTransition> trace{
+        {100.0, 180.0, true, false},
+        {120.0, 200.0, false, false}
+    };
+
+    const auto built = buildHoldAuto(original, trace, false);
+    assert(built.ok);
+    assert(built.level.rfind(original, 0) == 0);
+    assert(built.level.find("1,2899,2,-15,3,-15,155,1,36,1,165,1,199,1,61,0;") != std::string::npos);
+    assert(built.level.find("1,2899,2,100,3,90,36,1,165,-1,199,-1;") != std::string::npos);
+    assert(built.level.find("1,2899,2,120,3,110,36,1,165,1,199,1,4,1;") != std::string::npos);
+
+    const auto dual = buildHoldAuto(original, trace, true);
+    assert(!dual.ok);
+
+    const std::vector<InputTransition> invalidTrace{
+        {0.0, 0.0, true, false},
+        {0.0 / 0.0, 10.0, false, false}
+    };
+    assert(!buildHoldAuto(original, invalidTrace, false).ok);
+
+    LevelSnapshot snapshot;
+    assert(snapshot.capture(original));
+    assert(snapshot.isCaptured());
+    assert(!snapshot.isConverted());
+    assert(snapshot.markConverted(built.level));
+    assert(snapshot.isConverted());
+    assert(snapshot.converted() == built.level);
+
+    std::string restored;
+    assert(snapshot.restore(restored));
+    assert(restored == original);
+    assert(!snapshot.isConverted());
+    assert(!snapshot.restore(restored));
+
+    return 0;
+}
