@@ -1,9 +1,9 @@
 #include "solver_service.hpp"
 
-#include <Geode/Geode.hpp>
 #include <dpcore.hpp>
 
 #include <chrono>
+#include <exception>
 #include <filesystem>
 #include <mutex>
 #include <thread>
