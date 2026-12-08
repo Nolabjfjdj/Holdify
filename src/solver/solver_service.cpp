@@ -123,7 +123,6 @@ void Service::run(std::string levelCsv, std::string planPath) {
     }
 
     dpcore::cancel(false);
-    dpcore::checkSubscribe(true);
 
     int exitCode = -1;
     dpcore::SolveOutcome outcome;
@@ -138,7 +137,6 @@ void Service::run(std::string levelCsv, std::string planPath) {
         );
         outcome = dpcore::outcome();
     } catch (const std::exception& error) {
-        dpcore::checkSubscribe(false);
         dpcore::cancel(false);
         std::lock_guard<std::mutex> lock(m_mutex);
         m_snapshot.state = State::Failed;
@@ -147,7 +145,6 @@ void Service::run(std::string levelCsv, std::string planPath) {
         m_snapshot.message = error.what();
         return;
     } catch (...) {
-        dpcore::checkSubscribe(false);
         dpcore::cancel(false);
         std::lock_guard<std::mutex> lock(m_mutex);
         m_snapshot.state = State::Failed;
@@ -164,7 +161,6 @@ void Service::run(std::string levelCsv, std::string planPath) {
 
     std::error_code ec;
     std::filesystem::remove(planPath, ec);
-    dpcore::checkSubscribe(false);
     dpcore::releaseCaches();
     dpcore::cancel(false);
 
