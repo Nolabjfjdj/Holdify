@@ -1,0 +1,59 @@
+# Holdify implementation plan
+
+## Goal
+
+Holdify converts the level currently open in the Geometry Dash editor into a Hold Auto level. It must calculate its own input plan. The user must not provide a Mega Hack replay, a GDShare export, a .gdr.json file, or any other replay file.
+
+## Solver pipeline
+
+1. Read the editor level and build the solver's level model from the live level data.
+2. Run a reachability search to propose press/release transitions.
+3. Apply the candidate inputs in the actual game and record the player's state at each transition.
+4. Accept a plan only after the game reaches the end. A model-only result is not sufficient.
+5. Convert the verified transitions into Options Trigger objects in memory.
+6. Apply the converted level to the editor only after the conversion succeeds.
+
+A candidate that cannot be verified must not modify the editor level.
+
+## Solver research
+
+The gdsolver project is the current implementation reference:
+- https://github.com/gdsolver/gdsolver
+- Its DP core is under dp/ and exposes a plain C++ interface in dp/src/dpcore.hpp.
+- The Geode integration is not just the DP library: src/ exports live level geometry, replays plans, records the actual player state, and repairs plans when the game disagrees with the model.
+- The solver's own documentation states that Platformer levels are outside its current search formulation.
+- Its MIT license must be retained with any copied or adapted source, with the original copyright and permission notice.
+
+Do not copy only dp/ and claim the full solver is integrated. The live level exporter, replay driver, state recorder, and repair loop are required parts of the system.
+
+## Hold Auto conversion research
+
+The reference implementation is:
+https://github.com/efayz-gh/GDHoldAutoGenerator
+
+Its conversion logic creates Options Trigger objects (object ID 2899). It first places an Options Trigger near the start to disable player controls, then adds a trigger for each input transition to enable or disable controls. The relevant parameter IDs in that implementation are:
+- 165: disable player 1 controls
+- 199: disable player 2 controls
+
+The reference implementation reads replay input coordinates from Mega Hack JSON. Holdify must not copy that file dependency. Instead, it must derive each transition's position from the verified in-game player trace and construct the Options Trigger objects directly in memory.
+
+The reference project is MIT licensed. If code is copied or adapted, preserve its license notice and attribution.
+
+## Restoration requirement
+
+Before changing the editor level, retain the exact original level data string. Restoration must put that exact data back, rather than trying to reverse the generated triggers. The converted state and original snapshot must be associated with the current editor level so a second press can restore it safely.
+
+## Current implementation status
+
+- Geode project scaffold exists.
+- The first CI failure was a metadata mismatch: mod.json used geode version v6.1.0 while the installed SDK reports 6.1.0. The metadata was corrected.
+- The solver is not yet vendored or integrated.
+- The Options Trigger conversion is not yet implemented.
+- The editor button, confirmation popup, and exact restoration are not yet implemented.
+- No working .geode package has been confirmed yet.
+
+## Platform status
+
+The solver reference documents Windows support and an experimental Android64 build. It does not document an iOS build. Holdify must not claim iOS solver support until an iOS implementation builds and is verified in Geometry Dash.
+
+Android32 is also not established by the solver reference. Each platform target must be validated independently.
