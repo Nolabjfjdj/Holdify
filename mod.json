@@ -10,5 +10,7 @@
   "version": "v0.1.0",
   "developer": "LaBanane415",
   "description": "Convert Geometry Dash levels into hold-auto levels.",
-  "repository": "https://github.com/Nolabjfjdj/Holdify"
+  "links": {
+    "source": "https://github.com/Nolabjfjdj/Holdify"
+  }
 }
