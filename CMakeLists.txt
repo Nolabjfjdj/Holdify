@@ -4,6 +4,26 @@ project(Holdify VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(FetchContent)
+
+set(GDSOLVER_BUILD_DP OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+    gdsolver_upstream
+    GIT_REPOSITORY https://github.com/gdsolver/gdsolver.git
+    GIT_TAG cbf5010b5a039d5335823153168fa9ae39f4f982
+    GIT_SHALLOW FALSE
+)
+FetchContent_GetProperties(gdsolver_upstream)
+if (NOT gdsolver_upstream_POPULATED)
+    FetchContent_Populate(gdsolver_upstream)
+endif()
+
+add_subdirectory(
+    ${gdsolver_upstream_SOURCE_DIR}/dp
+    ${CMAKE_CURRENT_BINARY_DIR}/gdsolver-dp
+    EXCLUDE_FROM_ALL
+)
+
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
@@ -12,4 +32,5 @@ if (NOT DEFINED ENV{GEODE_SDK})
 endif()
 
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
+target_link_libraries(${PROJECT_NAME} gdsolver_dpcore)
 setup_geode_mod(${PROJECT_NAME})
