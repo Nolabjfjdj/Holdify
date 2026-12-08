@@ -50,11 +50,11 @@ Before changing the editor level, retain the exact original level data string. R
 - The gdsolver DP core is now fetched at the pinned commit cbf5010b5a039d5335823153168fa9ae39f4f982 and linked into Holdify.
 - The asynchronous solver service validates an objrects CSV, runs the DP search off the game thread, exposes progress, supports cancellation, and returns a candidate plan. The service exposes the checkpoint data and acknowledgement API, but deliberately does not subscribe to the blocking checkpoint channel until a main-thread game verifier exists. Enabling that channel without a consumer would leave the solver waiting indefinitely. A candidate remains unverified.
 - The Hold Auto builder now creates Options Trigger objects from an in-memory transition trace, and a snapshot helper retains/restores the exact original level string. The builder refuses dual-mode conversion until the documented Options Trigger dual bug is resolved. A standalone C++ test job checks trigger serialization, invalid traces, and exact restoration.
-- The live editor-level exporter that produces the solver CSV and the transition trace is not implemented yet.
+- The iOS-compatible editor source capture now reads the live level through `LevelEditorLayer::getLevelString()` and validates the settings/object separator. This captures the editor's raw level string only; the objrects CSV exporter and transition trace are not implemented yet.
 - The in-game replay verifier, player-state recorder, and repair loop are not implemented yet. The solver checkpoint API is exposed by the service, but no game-thread hook currently flies or judges those checkpoints.
 - The Options Trigger builder is implemented as a standalone conversion component, but it is not connected to the editor or supplied with a verified trace.
 - The editor button, confirmation popup, and exact restoration are not connected to the live editor yet. The standalone snapshot class only provides the storage/restore primitive.
-- The iOS target has produced a packaged `.geode` in CI. That confirms compilation and packaging only, not that the full Holdify feature is operational in Geometry Dash.
+- The iOS target compiled and packaged successfully in GitHub Actions for commit `8e6be65`. This confirms compilation and packaging only, not that the full Holdify feature is operational in Geometry Dash.
 
 ## Third-party code
 
@@ -62,6 +62,6 @@ The solver core is fetched from https://github.com/gdsolver/gdsolver at a fixed 
 
 ## Platform status
 
-The solver reference documents Windows support and an experimental Android64 build. It does not document an iOS build. Holdify must not claim iOS solver support until an iOS implementation builds and is verified in Geometry Dash.
+The solver reference documents Windows support and an experimental Android64 build. It does not document an iOS build. Holdify's iOS target now compiles and packages in CI, but the live editor capture, solver input generation, and in-game verification still need to be completed and tested on-device.
 
 Android32 is also not established by the solver reference. Each platform target must be validated independently.
