@@ -126,6 +126,11 @@ BuildResult buildHoldAuto(
         return result;
     }
 
+    if (dual) {
+        result.error = "Dual-mode Options Trigger conversion is not enabled because the reference implementation documents a dual-mode trigger bug.";
+        return result;
+    }
+
     for (const auto& transition : transitions) {
         if (!std::isfinite(transition.x) || !std::isfinite(transition.y)) {
             result.error = "The input trace contains an invalid coordinate.";
