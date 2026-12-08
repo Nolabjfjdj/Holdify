@@ -1,6 +1,7 @@
 #include "hold_auto.hpp"
 
 #include <cassert>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -25,7 +26,7 @@ int main() {
 
     const std::vector<InputTransition> invalidTrace{
         {0.0, 0.0, true, false},
-        {0.0 / 0.0, 10.0, false, false}
+        {std::numeric_limits<double>::quiet_NaN(), 10.0, false, false}
     };
     assert(!buildHoldAuto(original, invalidTrace, false).ok);
 
