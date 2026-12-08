@@ -75,6 +75,24 @@ void Service::cancel() {
     }
 }
 
+bool Service::nextCheckpoint(Checkpoint& checkpoint) {
+    dpcore::SolveCheckpoint next;
+    if (!dpcore::nextCheckpoint(next)) {
+        return false;
+    }
+
+    checkpoint.call = next.call;
+    checkpoint.index = next.index;
+    checkpoint.startTick = next.t0;
+    checkpoint.endTick = next.tick;
+    checkpoint.edges = std::move(next.edges);
+    return true;
+}
+
+bool Service::passCheckpoint(std::uint64_t call, std::size_t index) {
+    return dpcore::passCheckpoint(call, index);
+}
+
 Snapshot Service::snapshot() const {
     Snapshot result;
     {
@@ -105,6 +123,7 @@ void Service::run(std::string levelCsv, std::string planPath) {
     }
 
     dpcore::cancel(false);
+    dpcore::checkSubscribe(true);
 
     int exitCode = -1;
     dpcore::SolveOutcome outcome;
@@ -119,20 +138,22 @@ void Service::run(std::string levelCsv, std::string planPath) {
         );
         outcome = dpcore::outcome();
     } catch (const std::exception& error) {
+        dpcore::checkSubscribe(false);
+        dpcore::cancel(false);
         std::lock_guard<std::mutex> lock(m_mutex);
         m_snapshot.state = State::Failed;
         m_snapshot.running = false;
         m_snapshot.exitCode = exitCode;
         m_snapshot.message = error.what();
-        dpcore::cancel(false);
         return;
     } catch (...) {
+        dpcore::checkSubscribe(false);
+        dpcore::cancel(false);
         std::lock_guard<std::mutex> lock(m_mutex);
         m_snapshot.state = State::Failed;
         m_snapshot.running = false;
         m_snapshot.exitCode = exitCode;
         m_snapshot.message = "The solver stopped because of an unknown error.";
-        dpcore::cancel(false);
         return;
     }
 
@@ -143,6 +164,7 @@ void Service::run(std::string levelCsv, std::string planPath) {
 
     std::error_code ec;
     std::filesystem::remove(planPath, ec);
+    dpcore::checkSubscribe(false);
     dpcore::releaseCaches();
     dpcore::cancel(false);
 
