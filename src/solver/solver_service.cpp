@@ -1,5 +1,7 @@
 #include "solver_service.hpp"
 
+#include <Geode/Geode.hpp>
+
 #include <dpcore.hpp>
 
 #include <chrono>
@@ -45,7 +47,7 @@ bool Service::start(const std::string& levelCsv) {
     }
 
     const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
-    const auto path = std::filesystem::temp_directory_path()
+    const auto path = geode::Mod::get()->getSaveDir()
         / ("holdify-plan-" + std::to_string(stamp) + ".txt");
 
     m_cancelRequested = false;
