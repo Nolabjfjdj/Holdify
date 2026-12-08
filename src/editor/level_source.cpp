@@ -70,18 +70,9 @@ LevelSource captureCurrentLevel() {
             return result;
         }
 
-        double slopeY0 = 0.0;
-        double slopeY1 = 0.0;
-        int slopeHazard = 0;
-        int slopeDirection = 0;
-        int slopeUphill = 0;
-
         if (static_cast<int>(object->m_objectType) == 25) {
-            slopeY0 = object->slopeYPos(rect.origin.x);
-            slopeY1 = object->slopeYPos(rect.origin.x + rect.size.width);
-            slopeHazard = object->m_slopeIsHazard ? 1 : 0;
-            slopeDirection = object->m_slopeDirection;
-            slopeUphill = object->m_slopeUphill ? 1 : 0;
+            result.error = "This level contains slope objects. The current exporter cannot sample their live collision surfaces safely on every target.";
+            return result;
         }
 
         csv << object->m_objectID << ','
@@ -90,9 +81,7 @@ LevelSource captureCurrentLevel() {
             << width << ',' << height << ",,"
             << object->m_uniqueID << ','
             << radius << ',' << rotation << ','
-            << slopeY0 << ',' << slopeY1 << ','
-            << slopeHazard << ',' << slopeDirection << ','
-            << slopeUphill << ','
+            << "0,0,0,0,0,"
             << object->m_width << ',' << object->m_height << '\n';
     }
 
