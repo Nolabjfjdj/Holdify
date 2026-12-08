@@ -12,6 +12,17 @@ permissions:
   contents: read
 
 jobs:
+  test-conversion:
+    name: Test Hold Auto conversion
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Compile and run conversion tests
+        run: |
+          g++ -std=c++23 -Wall -Wextra -Werror -Isrc/conversion src/conversion/hold_auto.cpp tests/hold_auto_tests.cpp -o hold-auto-tests
+          ./hold-auto-tests
+
   build:
     name: Build ${{ matrix.target }}
     strategy:
