@@ -48,13 +48,13 @@ Before changing the editor level, retain the exact original level data string. R
 - Geode project scaffold exists.
 - The first CI failure was a metadata mismatch: mod.json used geode version v6.1.0 while the installed SDK reports 6.1.0. The metadata was corrected.
 - The gdsolver DP core is now fetched at the pinned commit cbf5010b5a039d5335823153168fa9ae39f4f982 and linked into Holdify.
-- The asynchronous solver service can validate an objrects CSV, run the DP search off the game thread, expose progress, cancel a search, and return a candidate plan. It does not claim that a candidate is verified by Geometry Dash.
+- The asynchronous solver service validates an objrects CSV, runs the DP search off the game thread, exposes progress, supports cancellation, and returns a candidate plan. It now also enables the solver checkpoint channel and exposes checkpoint edges plus the pass/fail acknowledgement API needed by a main-thread in-game verifier. No verifier currently consumes those checkpoints, so a candidate is still unverified.
 - The Hold Auto builder now creates Options Trigger objects from an in-memory transition trace, and a snapshot helper retains/restores the exact original level string. The builder refuses dual-mode conversion until the documented Options Trigger dual bug is resolved. A standalone C++ test job checks trigger serialization, invalid traces, and exact restoration.
 - The live editor-level exporter that produces the solver CSV and the transition trace is not implemented yet.
-- The in-game replay verifier, player-state recorder, and repair loop are not implemented yet.
-- The Options Trigger conversion is not implemented yet.
-- The editor button, confirmation popup, and exact restoration are not implemented yet.
-- No working .geode package containing the complete Holdify feature has been confirmed yet.
+- The in-game replay verifier, player-state recorder, and repair loop are not implemented yet. The solver checkpoint API is exposed by the service, but no game-thread hook currently flies or judges those checkpoints.
+- The Options Trigger builder is implemented as a standalone conversion component, but it is not connected to the editor or supplied with a verified trace.
+- The editor button, confirmation popup, and exact restoration are not connected to the live editor yet. The standalone snapshot class only provides the storage/restore primitive.
+- The iOS target has produced a packaged `.geode` in CI. That confirms compilation and packaging only, not that the full Holdify feature is operational in Geometry Dash.
 
 ## Third-party code
 
