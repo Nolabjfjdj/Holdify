@@ -37,7 +37,7 @@ Its conversion logic creates Options Trigger objects (object ID 2899). It first 
 
 The reference implementation reads replay input coordinates from Mega Hack JSON. Holdify must not copy that file dependency. Instead, it must derive each transition's position from the verified in-game player trace and construct the Options Trigger objects directly in memory.
 
-The reference project is MIT licensed. If code is copied or adapted, preserve its license notice and attribution.
+The reference project is MIT licensed. The Hold Auto builder follows its documented Options Trigger layout and coordinate offset; the reference license is preserved at third_party/GDHOLDAUTOGENERATOR-LICENSE.
 
 ## Restoration requirement
 
@@ -49,7 +49,7 @@ Before changing the editor level, retain the exact original level data string. R
 - The first CI failure was a metadata mismatch: mod.json used geode version v6.1.0 while the installed SDK reports 6.1.0. The metadata was corrected.
 - The gdsolver DP core is now fetched at the pinned commit cbf5010b5a039d5335823153168fa9ae39f4f982 and linked into Holdify.
 - The asynchronous solver service can validate an objrects CSV, run the DP search off the game thread, expose progress, cancel a search, and return a candidate plan. It does not claim that a candidate is verified by Geometry Dash.
-- The Hold Auto builder now creates Options Trigger objects from an in-memory transition trace, and a snapshot helper retains/restores the exact original level string. The builder refuses dual-mode conversion until the documented Options Trigger dual bug is resolved.
+- The Hold Auto builder now creates Options Trigger objects from an in-memory transition trace, and a snapshot helper retains/restores the exact original level string. The builder refuses dual-mode conversion until the documented Options Trigger dual bug is resolved. A standalone C++ test job checks trigger serialization, invalid traces, and exact restoration.
 - The live editor-level exporter that produces the solver CSV and the transition trace is not implemented yet.
 - The in-game replay verifier, player-state recorder, and repair loop are not implemented yet.
 - The Options Trigger conversion is not implemented yet.
