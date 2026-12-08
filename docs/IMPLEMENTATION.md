@@ -47,10 +47,17 @@ Before changing the editor level, retain the exact original level data string. R
 
 - Geode project scaffold exists.
 - The first CI failure was a metadata mismatch: mod.json used geode version v6.1.0 while the installed SDK reports 6.1.0. The metadata was corrected.
-- The solver is not yet vendored or integrated.
-- The Options Trigger conversion is not yet implemented.
-- The editor button, confirmation popup, and exact restoration are not yet implemented.
-- No working .geode package has been confirmed yet.
+- The gdsolver DP core is now fetched at the pinned commit cbf5010b5a039d5335823153168fa9ae39f4f982 and linked into Holdify.
+- The asynchronous solver service can validate an objrects CSV, run the DP search off the game thread, expose progress, cancel a search, and return a candidate plan. It does not claim that a candidate is verified by Geometry Dash.
+- The live editor-level exporter that produces the solver CSV is not implemented yet.
+- The in-game replay verifier, player-state recorder, and repair loop are not implemented yet.
+- The Options Trigger conversion is not implemented yet.
+- The editor button, confirmation popup, and exact restoration are not implemented yet.
+- No working .geode package containing the complete Holdify feature has been confirmed yet.
+
+## Third-party code
+
+The solver core is fetched from https://github.com/gdsolver/gdsolver at a fixed commit. Its MIT license is preserved at third_party/GDSOLVER-LICENSE. The upstream project is not copied into the Holdify repository; CMake fetches the pinned source during configuration.
 
 ## Platform status
 
