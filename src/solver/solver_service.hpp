@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 #include <cstdint>
+#include "../verification/input_plan.hpp"
 #include <thread>
 #include <vector>
 
@@ -38,6 +39,7 @@ struct Snapshot {
     std::size_t alive = 0;
     std::string message;
     std::string plan;
+    std::vector<verification::InputEdge> edges;
 };
 
 class Service {
