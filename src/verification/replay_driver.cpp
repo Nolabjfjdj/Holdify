@@ -175,6 +175,12 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
         layer->handleButton(edge.pressed, 1, true);
         ++g_replay.nextEdge;
     }
+
+    if (g_replay.nextEdge == g_edges.size() &&
+        g_replay.transitions.size() == g_edges.size()) {
+        g_replay.state = ReplayState::TraceReady;
+        g_replay.error.clear();
+    }
 }
 
 void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
@@ -194,16 +200,16 @@ bool ReplayDriver::interceptLevelComplete() {
     }
 
     if (g_replay.state == ReplayState::Running) {
-        if (g_replay.nextEdge == g_edges.size() &&
-            g_replay.transitions.size() == g_edges.size()) {
-            g_replay.state = ReplayState::TraceReady;
-            g_replay.error.clear();
-        } else {
-            fail("The game reached its end before the complete input trace was recorded.");
-        }
+        fail("The game reached its end before the complete input trace was recorded.");
     }
 
     return true;
+}
+
+bool ReplayDriver::shouldSkipPhysicsStep(GJBaseGameLayer* layer) {
+    return g_suppressCompletion &&
+        g_replay.state == ReplayState::TraceReady &&
+        isActiveLayer(layer);
 }
 
 void ReplayDriver::disarmAfterPlayLayerExit() {
@@ -215,6 +221,9 @@ void ReplayDriver::disarmAfterPlayLayerExit() {
 class $modify(GJBaseGameLayer) {
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
         holdify::verification::ReplayDriver::beforeStep(this);
+        if (holdify::verification::ReplayDriver::shouldSkipPhysicsStep(this)) {
+            return;
+        }
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
         holdify::verification::ReplayDriver::afterStep(this);
     }
