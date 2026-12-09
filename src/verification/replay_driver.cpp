@@ -266,3 +266,13 @@ class $modify(HoldifyReplayPlayLayerExit, PlayLayer) {
         PlayLayer::onExit();
     }
 };
+
+class $modify(HoldifyReplayPlayLayerUpdate, PlayLayer) {
+    void postUpdate(float dt) {
+        PlayLayer::postUpdate(dt);
+        const auto replay = holdify::verification::ReplayDriver::snapshot();
+        if (holdify::verification::isTerminalReplayState(replay.state)) {
+            holdify::editor::ConversionController::finishReplay();
+        }
+    }
+};
