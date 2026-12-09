@@ -206,6 +206,10 @@ bool ReplayDriver::interceptLevelComplete() {
     return true;
 }
 
+void ReplayDriver::disarmAfterPlayLayerExit() {
+    g_suppressCompletion = false;
+}
+
 }
 
 class $modify(GJBaseGameLayer) {
@@ -223,5 +227,13 @@ class $modify(HoldifyReplayPlayLayer, PlayLayer) {
             return;
         }
         PlayLayer::levelComplete();
+    }
+};
+
+
+class $modify(HoldifyReplayPlayLayerQuit, PlayLayer) {
+    void onQuit() {
+        holdify::verification::ReplayDriver::disarmAfterPlayLayerExit();
+        PlayLayer::onQuit();
     }
 };
