@@ -43,8 +43,14 @@ LevelSource captureCurrentLevel() {
     csv << std::setprecision(9);
 
     for (auto* object : editor->m_objectVector) {
-        if (!object || object->m_classType != GameObjectClassType::Game) {
-            continue;
+        if (!object) {
+            result.error = "The editor object list contains an invalid object reference.";
+            return result;
+        }
+
+        if (object->m_classType != GameObjectClassType::Game) {
+            result.error = "This level contains a non-standard editor object class. The current solver exporter cannot prove that it is irrelevant to gameplay, so conversion is refused.";
+            return result;
         }
 
         if (object->m_isTrigger || object->m_groupCount != 0) {
