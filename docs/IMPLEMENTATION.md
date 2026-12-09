@@ -91,3 +91,8 @@ The standalone Hold Auto builder rejects an empty verified transition trace. A c
 ## Replay input edge validation
 
 The solver input parser requires strictly increasing ticks and rejects same-tick records, repeated held-button states, and a release before the first press. The replay driver repeats these checks before arming, so malformed plans cannot inject no-op or contradictory button calls even if they bypass the text parser. CI includes regression cases for these invalid plans.
+
+
+## Hold Auto builder trace validation
+
+The Hold Auto builder now independently validates the verified trace before serializing Options Triggers. The trace must start with a player 1 press and then alternate press/release states. Player 2 edges are rejected by the current single-player builder, even if a caller bypasses the solver input parser and replay driver's validation. Regression tests cover release-first, repeated presses, and player 2 edges.
