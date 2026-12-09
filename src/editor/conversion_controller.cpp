@@ -157,6 +157,8 @@ void ConversionController::update(float) {
         if (verification::isTerminalReplayState(snapshot.state)) {
             finishReplayInternal();
         }
+    } else if (m_phase == Phase::Finishing && !PlayLayer::get()) {
+        applyPendingResult();
     }
 }
 
@@ -233,23 +235,42 @@ void ConversionController::finishReplayInternal() {
             : replay.error;
     }
 
+    m_pendingConverted = converted.ok ? converted.level : std::string{};
+    m_pendingError = converted.ok ? std::string{} : converted.error;
+
     if (PlayLayer::get()) {
         CCDirector::sharedDirector()->popScene();
-    }
-
-    if (!converted.ok) {
-        m_phase = Phase::Idle;
-        showMessage(converted.error);
         return;
     }
 
-    std::string error;
-    if (!applyConvertedLevel(m_original, converted.level, error)) {
+    applyPendingResult();
+}
+
+void ConversionController::applyPendingResult() {
+    if (m_phase != Phase::Finishing || PlayLayer::get()) {
+        return;
+    }
+
+    if (!m_pendingError.empty()) {
+        const auto error = m_pendingError;
+        m_pendingConverted.clear();
+        m_pendingError.clear();
         m_phase = Phase::Idle;
         showMessage(error);
         return;
     }
 
+    std::string error;
+    if (!applyConvertedLevel(m_original, m_pendingConverted, error)) {
+        m_pendingConverted.clear();
+        m_pendingError.clear();
+        m_phase = Phase::Idle;
+        showMessage(error);
+        return;
+    }
+
+    m_pendingConverted.clear();
+    m_pendingError.clear();
     m_phase = Phase::Idle;
     refreshButton();
     showMessage("Conversion Hold Auto terminée. Le niveau n'a pas été terminé ni validé.");
