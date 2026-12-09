@@ -55,10 +55,11 @@ bool ConversionController::init(LevelEditorLayer* editor) {
         return false;
     }
 
-    auto* menu = CCMenu::create(m_button, nullptr);
+    auto* menu = CCMenu::create();
     if (!menu) {
         return false;
     }
+    menu->addChild(m_button);
 
     const auto size = CCDirector::sharedDirector()->getWinSize();
     menu->setPosition({0.0f, 0.0f});
