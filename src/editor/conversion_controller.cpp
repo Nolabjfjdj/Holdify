@@ -157,7 +157,7 @@ void ConversionController::update(float) {
         if (verification::isTerminalReplayState(snapshot.state)) {
             finishReplayInternal();
         }
-    } else if (m_phase == Phase::Finishing && !PlayLayer::get()) {
+    } else if (m_phase == Phase::Finishing && !verification::ReplayDriver::activePlayLayer()) {
         applyPendingResult();
     }
 }
@@ -247,7 +247,7 @@ void ConversionController::finishReplayInternal() {
 }
 
 void ConversionController::applyPendingResult() {
-    if (m_phase != Phase::Finishing || PlayLayer::get()) {
+    if (m_phase != Phase::Finishing || verification::ReplayDriver::activePlayLayer()) {
         return;
     }
 
