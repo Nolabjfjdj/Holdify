@@ -34,6 +34,22 @@ int main() {
     };
     assert(!buildHoldAuto(original, invalidTrace, false).ok);
 
+    const std::vector<InputTransition> releaseFirst{
+        {0.0, 0.0, false, false}
+    };
+    assert(!buildHoldAuto(original, releaseFirst, false).ok);
+
+    const std::vector<InputTransition> repeatedPress{
+        {0.0, 0.0, true, false},
+        {10.0, 10.0, true, false}
+    };
+    assert(!buildHoldAuto(original, repeatedPress, false).ok);
+
+    const std::vector<InputTransition> playerTwo{
+        {0.0, 0.0, true, true}
+    };
+    assert(!buildHoldAuto(original, playerTwo, false).ok);
+
     LevelSnapshot snapshot;
     assert(snapshot.capture(original));
     assert(snapshot.isCaptured());
