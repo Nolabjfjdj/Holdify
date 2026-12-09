@@ -5,6 +5,7 @@
 #include <Geode/binding/GJBaseGameLayer.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/binding/PlayerObject.hpp>
+#include <Geode/modify/PlayLayer.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 
 #include <algorithm>
@@ -46,12 +47,7 @@ void inspectEndState(GJBaseGameLayer* layer) {
     }
 
     if (playLayer->m_hasCompletedLevel) {
-        if (g_replay.nextEdge != g_edges.size()) {
-            fail("The level completed before every planned input edge was replayed.");
-            return;
-        }
-        g_replay.state = ReplayState::Completed;
-        g_replay.error.clear();
+        fail("The game completion flag was raised during conversion; the result was rejected.");
     }
 }
 
@@ -104,8 +100,8 @@ conversion::BuildResult ReplayDriver::buildVerifiedHoldAuto(
     bool dual
 ) {
     conversion::BuildResult result;
-    if (g_replay.state != ReplayState::Completed) {
-        result.error = "The replay has not completed successfully.";
+    if (g_replay.state != ReplayState::TraceReady) {
+        result.error = "The conversion trace is not ready. The level must not be completed to build Hold Auto.";
         return result;
     }
 
@@ -152,11 +148,7 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
     }
 
     if (playLayer->m_hasCompletedLevel) {
-        if (g_replay.nextEdge != g_edges.size()) {
-            fail("The level completed before every planned input edge was replayed.");
-        } else {
-            g_replay.state = ReplayState::Completed;
-        }
+        fail("The game completion flag was raised during conversion; the result was rejected.");
         return;
     }
 
@@ -194,6 +186,22 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
     }
 }
 
+bool ReplayDriver::interceptLevelComplete() {
+    if (g_replay.state != ReplayState::Running) {
+        return false;
+    }
+
+    if (g_replay.nextEdge == g_edges.size() &&
+        g_replay.transitions.size() == g_edges.size()) {
+        g_replay.state = ReplayState::TraceReady;
+        g_replay.error.clear();
+    } else {
+        fail("The game reached its end before the complete input trace was recorded.");
+    }
+
+    return true;
+}
+
 }
 
 class $modify(GJBaseGameLayer) {
@@ -201,5 +209,15 @@ class $modify(GJBaseGameLayer) {
         holdify::verification::ReplayDriver::beforeStep(this);
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
         holdify::verification::ReplayDriver::afterStep(this);
+    }
+};
+
+
+class $modify(HoldifyReplayPlayLayer, PlayLayer) {
+    void levelComplete() {
+        if (holdify::verification::ReplayDriver::interceptLevelComplete()) {
+            return;
+        }
+        PlayLayer::levelComplete();
     }
 };
