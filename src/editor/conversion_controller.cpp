@@ -152,7 +152,7 @@ void ConversionController::update(float) {
         return;
     }
 
-    if (m_phase == Phase::Replaying && !PlayLayer::get()) {
+    if (m_phase == Phase::Replaying && !verification::ReplayDriver::activePlayLayer()) {
         const auto snapshot = verification::ReplayDriver::snapshot();
         if (verification::isTerminalReplayState(snapshot.state)) {
             finishReplayInternal();
@@ -189,7 +189,7 @@ void ConversionController::launchReplay(
     m_phase = Phase::Replaying;
     CCDirector::sharedDirector()->pushScene(scene);
 
-    auto* playLayer = PlayLayer::get();
+    auto* playLayer = verification::ReplayDriver::activePlayLayer();
     if (!playLayer) {
         m_phase = Phase::Idle;
         verification::ReplayDriver::cancel();
@@ -238,7 +238,7 @@ void ConversionController::finishReplayInternal() {
     m_pendingConverted = converted.ok ? converted.level : std::string{};
     m_pendingError = converted.ok ? std::string{} : converted.error;
 
-    if (PlayLayer::get()) {
+    if (verification::ReplayDriver::activePlayLayer()) {
         CCDirector::sharedDirector()->popScene();
         return;
     }
