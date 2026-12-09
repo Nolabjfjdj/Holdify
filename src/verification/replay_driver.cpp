@@ -300,7 +300,6 @@ class $modify(HoldifyReplayPlayLayer, PlayLayer) {
 
 class $modify(HoldifyReplayPlayLayerQuit, PlayLayer) {
     void onQuit() {
-        holdify::verification::ReplayDriver::disarmAfterPlayLayerExit(this);
         PlayLayer::onQuit();
     }
 };
