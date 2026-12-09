@@ -59,6 +59,8 @@ bool ReplayDriver::armAfterReset(const std::vector<InputEdge>& edges) {
         return false;
     }
 
+    g_suppressCompletion = false;
+
     if (edges.empty()) {
         g_replay = ReplaySnapshot{};
         g_replay.state = ReplayState::Failed;
