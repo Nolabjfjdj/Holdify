@@ -275,13 +275,18 @@ void ConversionController::refreshButton() {
     }
 }
 
+void ConversionController::onEnter() {
+    CCNode::onEnter();
+    g_controller = this;
+}
+
 void ConversionController::onExit() {
+    if (m_phase == Phase::Replaying || m_phase == Phase::Finishing) {
+        CCNode::onExit();
+        return;
+    }
     if (m_phase == Phase::Solving) {
         solver::Service::get().cancel();
-    }
-    if (m_phase == Phase::Replaying) {
-        verification::ReplayDriver::cancel();
-        verification::ReplayDriver::disarmAfterPlayLayerExit();
     }
     if (g_controller == this) {
         g_controller = nullptr;
