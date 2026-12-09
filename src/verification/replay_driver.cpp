@@ -3,6 +3,7 @@
 #include <Geode/binding/GJBaseGameLayer.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/binding/PlayerObject.hpp>
+#include <Geode/modify/GJBaseGameLayer.hpp>
 
 #include <algorithm>
 #include <utility>
@@ -43,6 +44,10 @@ void inspectEndState(GJBaseGameLayer* layer) {
     }
 
     if (playLayer->m_hasCompletedLevel) {
+        if (g_replay.nextEdge != g_edges.size()) {
+            fail("The level completed before every planned input edge was replayed.");
+            return;
+        }
         g_replay.state = ReplayState::Completed;
         g_replay.error.clear();
     }
@@ -116,7 +121,11 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
     }
 
     if (playLayer->m_hasCompletedLevel) {
-        g_replay.state = ReplayState::Completed;
+        if (g_replay.nextEdge != g_edges.size()) {
+            fail("The level completed before every planned input edge was replayed.");
+        } else {
+            g_replay.state = ReplayState::Completed;
+        }
         return;
     }
 
