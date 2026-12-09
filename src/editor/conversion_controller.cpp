@@ -193,7 +193,7 @@ void ConversionController::launchReplay(
     if (!playLayer) {
         m_phase = Phase::Idle;
         verification::ReplayDriver::cancel();
-        verification::ReplayDriver::disarmAfterPlayLayerExit();
+        verification::ReplayDriver::disarmAfterPlayLayerExit(nullptr);
         CCDirector::sharedDirector()->popScene();
         showMessage("Le niveau temporaire n'a pas démarré. Aucune modification n'a été appliquée.");
         return;
