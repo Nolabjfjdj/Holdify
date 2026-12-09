@@ -49,6 +49,7 @@ public:
     static void beforeStep(GJBaseGameLayer* layer);
     static void afterStep(GJBaseGameLayer* layer);
     static bool interceptLevelComplete();
+    static bool shouldSkipPhysicsStep(GJBaseGameLayer* layer);
     static void disarmAfterPlayLayerExit();
 };
 
