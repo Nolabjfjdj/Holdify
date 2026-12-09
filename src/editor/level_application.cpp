@@ -74,15 +74,21 @@ bool applyConvertedLevel(
         return false;
     }
 
+    std::size_t suffixOffset = original.size();
+    if (original.back() != ';') {
+        if (converted.size() <= suffixOffset || converted[suffixOffset] != ';') {
+            error = "The converted level is missing the object separator after the original data.";
+            return false;
+        }
+        ++suffixOffset;
+    }
+
     if (editor->getLevelString() != original) {
         error = "The editor level changed after the conversion data was captured. Capture the level again before applying Hold Auto.";
         return false;
     }
 
-    std::string objects = converted.substr(original.size());
-    if (!objects.empty() && objects.front() == ';') {
-        objects.erase(objects.begin());
-    }
+    std::string objects = converted.substr(suffixOffset);
 
     const auto expectedCount = countObjects(objects);
     if (objects.empty() || expectedCount == 0) {
