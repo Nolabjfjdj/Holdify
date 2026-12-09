@@ -13,5 +13,14 @@ int main() {
     assert(isTerminalReplayState(ReplayState::Failed));
     assert(isTerminalReplayState(ReplayState::Cancelled));
     assert(isTerminalReplayState(ReplayState::LevelChanged));
+
+    using holdify::verification::InputEdge;
+    using holdify::verification::isValidReplayEdgeSequence;
+    assert(!isValidReplayEdgeSequence({}));
+    assert(isValidReplayEdgeSequence({{0, true}, {12, false}, {19, true}}));
+    assert(!isValidReplayEdgeSequence({{-1, true}}));
+    assert(!isValidReplayEdgeSequence({{4, true}, {4, false}}));
+    assert(!isValidReplayEdgeSequence({{4, true}, {8, true}}));
+    assert(!isValidReplayEdgeSequence({{4, false}}));
     return 0;
 }
