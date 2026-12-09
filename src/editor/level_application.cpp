@@ -3,6 +3,7 @@
 
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
+#include <Geode/binding/PlayLayer.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
 
 #include <algorithm>
@@ -163,7 +164,9 @@ void clearAppliedLevel() {
 
 class $modify(HoldifyLevelEditorLayer, LevelEditorLayer) {
     void onExit() {
-        holdify::editor::clearAppliedLevel();
+        if (!PlayLayer::get()) {
+            holdify::editor::clearAppliedLevel();
+        }
         LevelEditorLayer::onExit();
     }
 };
