@@ -136,11 +136,25 @@ BuildResult buildHoldAuto(
         return result;
     }
 
+    bool previousPressed = false;
+    bool firstTransition = true;
     for (const auto& transition : transitions) {
         if (!std::isfinite(transition.x) || !std::isfinite(transition.y)) {
             result.error = "The input trace contains an invalid coordinate.";
             return result;
         }
+        if (transition.player2) {
+            result.error = "The current Hold Auto builder accepts only player 1 transitions.";
+            return result;
+        }
+        if (transition.pressed == previousPressed) {
+            result.error = firstTransition
+                ? "The verified trace must begin with a press transition."
+                : "The verified trace contains a repeated button state instead of a press/release transition.";
+            return result;
+        }
+        previousPressed = transition.pressed;
+        firstTransition = false;
     }
 
     std::ostringstream generated;
