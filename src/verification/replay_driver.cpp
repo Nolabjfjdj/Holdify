@@ -134,6 +134,9 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
     }
 
     if (!isActiveLayer(layer)) {
+        if (!PlayLayer::get()) {
+            return;
+        }
         g_replay.state = ReplayState::LevelChanged;
         g_replay.error = "The active PlayLayer changed before replay finished.";
         return;
@@ -182,6 +185,10 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
 
 void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
     if (g_replay.state != ReplayState::Running) {
+        return;
+    }
+
+    if (!isActiveLayer(layer) && !PlayLayer::get()) {
         return;
     }
 
