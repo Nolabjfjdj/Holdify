@@ -126,6 +126,11 @@ BuildResult buildHoldAuto(
         return result;
     }
 
+    if (transitions.empty()) {
+        result.error = "The verified input trace contains no transitions.";
+        return result;
+    }
+
     if (dual) {
         result.error = "Dual-mode Options Trigger conversion is not enabled because the reference implementation documents a dual-mode trigger bug.";
         return result;
