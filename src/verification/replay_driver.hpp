@@ -21,6 +21,24 @@ enum class ReplayState {
     LevelChanged
 };
 
+constexpr bool isValidReplayEdgeSequence(const std::vector<InputEdge>& edges) {
+    if (edges.empty()) {
+        return false;
+    }
+
+    long long previousTick = -1;
+    bool previousPressed = false;
+    for (const auto& edge : edges) {
+        if (edge.tick < 0 || edge.tick <= previousTick ||
+            edge.pressed == previousPressed) {
+            return false;
+        }
+        previousTick = edge.tick;
+        previousPressed = edge.pressed;
+    }
+    return true;
+}
+
 constexpr bool isTerminalReplayState(ReplayState state) {
     return state == ReplayState::TraceReady ||
         state == ReplayState::Died ||
