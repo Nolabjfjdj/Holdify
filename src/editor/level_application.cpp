@@ -70,6 +70,11 @@ bool applyConvertedLevel(
         return false;
     }
 
+    if (editor->getLevelString() != original) {
+        error = "The editor level changed after the conversion data was captured. Capture the level again before applying Hold Auto.";
+        return false;
+    }
+
     std::string objects = converted.substr(original.size());
     if (!objects.empty() && objects.front() == ';') {
         objects.erase(objects.begin());
@@ -90,10 +95,13 @@ bool applyConvertedLevel(
     const auto createdCount = static_cast<std::size_t>(created->count());
     for (unsigned int index = 0; index < created->count(); ++index) {
         auto* object = static_cast<GameObject*>(created->objectAtIndex(index));
-        if (object) {
-            object->retain();
-            g_addedObjects.push_back(object);
+        if (!object || object->m_objectID != 2899) {
+            rollbackAddedObjects(editor);
+            error = "Geometry Dash returned an invalid object while creating Hold Auto triggers. The partial changes were rolled back.";
+            return false;
         }
+        object->retain();
+        g_addedObjects.push_back(object);
     }
 
     if (createdCount != expectedCount || g_addedObjects.size() != expectedCount) {
@@ -102,6 +110,7 @@ bool applyConvertedLevel(
         return false;
     }
 
+    editor->dirtifyTriggers();
     g_editor = editor;
     g_originalLevel = original;
     g_convertedLevel = converted;
@@ -122,6 +131,7 @@ bool restoreConvertedLevel(std::string& error) {
         }
     }
 
+    editor->dirtifyTriggers();
     releaseAddedObjects();
     g_editor = nullptr;
     g_originalLevel.clear();
