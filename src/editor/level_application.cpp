@@ -33,6 +33,9 @@ void rollbackAddedObjects(LevelEditorLayer* editor) {
             }
         }
     }
+    if (!g_addedObjects.empty()) {
+        editor->dirtifyTriggers();
+    }
     releaseAddedObjects();
 }
 
@@ -138,6 +141,11 @@ bool restoreConvertedLevel(std::string& error) {
     g_convertedLevel.clear();
     error.clear();
     return true;
+}
+
+bool hasAppliedLevel() {
+    auto* editor = LevelEditorLayer::get();
+    return editor && editor == g_editor && !g_addedObjects.empty();
 }
 
 void clearAppliedLevel() {
