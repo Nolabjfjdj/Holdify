@@ -11,6 +11,7 @@ bool applyConvertedLevel(
 );
 
 bool restoreConvertedLevel(std::string& error);
+bool hasAppliedLevel();
 void clearAppliedLevel();
 
 }
