@@ -165,7 +165,7 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
 
 }
 
-class $modify(HoldifyReplayGameLayer, GJBaseGameLayer) {
+class $modify(GJBaseGameLayer) {
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
         holdify::verification::ReplayDriver::beforeStep(this);
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
