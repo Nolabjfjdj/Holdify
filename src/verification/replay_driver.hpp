@@ -1,6 +1,7 @@
 #pragma once
 
 #include "input_plan.hpp"
+#include "../conversion/hold_auto.hpp"
 
 #include <cstddef>
 #include <string>
@@ -42,6 +43,7 @@ public:
     static bool armAfterReset(const std::vector<InputEdge>& edges);
     static void cancel();
     static ReplaySnapshot snapshot();
+    static conversion::BuildResult buildVerifiedHoldAuto(const std::string& originalLevel, bool dual);
 
     // Called only by the GJBaseGameLayer processCommands hook.
     static void beforeStep(GJBaseGameLayer* layer);
