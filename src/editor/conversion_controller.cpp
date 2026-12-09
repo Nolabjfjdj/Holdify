@@ -40,7 +40,6 @@ bool ConversionController::init(LevelEditorLayer* editor) {
     }
 
     m_editor = editor;
-    g_controller = this;
 
     auto* sprite = ButtonSprite::create("HOLD", 0.8f);
     if (!sprite) {
@@ -68,6 +67,7 @@ bool ConversionController::init(LevelEditorLayer* editor) {
 
     refreshButton();
     scheduleUpdate();
+    g_controller = this;
     return true;
 }
 
