@@ -55,7 +55,7 @@ bool ConversionController::init(LevelEditorLayer* editor) {
         return false;
     }
 
-    m_cross = CCLabelBMFont::create("X", "bigFont.fnt");
+    m_cross = cocos2d::CCLabelBMFont::create("X", "bigFont.fnt");
     if (!m_cross) {
         return false;
     }
