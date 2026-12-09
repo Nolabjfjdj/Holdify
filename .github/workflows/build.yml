@@ -22,6 +22,8 @@ jobs:
         run: |
           g++ -std=c++23 -Wall -Wextra -Werror -Isrc/conversion src/conversion/hold_auto.cpp tests/hold_auto_tests.cpp -o hold-auto-tests
           ./hold-auto-tests
+          g++ -std=c++23 -Wall -Wextra -Werror -Isrc/verification src/verification/input_plan.cpp tests/input_plan_tests.cpp -o input-plan-tests
+          ./input-plan-tests
 
   build:
     name: Build ${{ matrix.target }}
