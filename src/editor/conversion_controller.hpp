@@ -36,6 +36,7 @@ private:
     void beginConversion();
     void launchReplay(const std::vector<holdify::verification::InputEdge>& edges);
     void finishReplayInternal();
+    void applyPendingResult();
     void showMessage(const std::string& message);
     void refreshButton();
 
@@ -43,6 +44,8 @@ private:
     CCMenuItemSpriteExtra* m_button = nullptr;
     Phase m_phase = Phase::Idle;
     std::string m_original;
+    std::string m_pendingConverted;
+    std::string m_pendingError;
 };
 
 }
