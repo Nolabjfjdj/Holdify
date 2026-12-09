@@ -1,9 +1,9 @@
 #include "level_application.hpp"
 #include "level_suffix.hpp"
+#include "../verification/replay_driver.hpp"
 
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
-#include <Geode/binding/PlayLayer.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
 
 #include <algorithm>
@@ -164,7 +164,7 @@ void clearAppliedLevel() {
 
 class $modify(HoldifyLevelEditorLayer, LevelEditorLayer) {
     void onExit() {
-        if (!PlayLayer::get()) {
+        if (!holdify::verification::ReplayDriver::activePlayLayer()) {
             holdify::editor::clearAppliedLevel();
         }
         LevelEditorLayer::onExit();
