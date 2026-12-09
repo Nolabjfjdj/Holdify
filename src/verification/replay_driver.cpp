@@ -178,11 +178,6 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
         ++g_replay.nextEdge;
     }
 
-    if (g_replay.nextEdge == g_edges.size() &&
-        g_replay.transitions.size() == g_edges.size()) {
-        g_replay.state = ReplayState::TraceReady;
-        g_replay.error.clear();
-    }
 }
 
 void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
@@ -191,9 +186,18 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
     }
 
     inspectEndState(layer);
-    if (g_replay.state == ReplayState::Running) {
-        ++g_replay.tick;
+    if (g_replay.state != ReplayState::Running) {
+        return;
     }
+
+    if (g_replay.nextEdge == g_edges.size() &&
+        g_replay.transitions.size() == g_edges.size()) {
+        g_replay.state = ReplayState::TraceReady;
+        g_replay.error.clear();
+        return;
+    }
+
+    ++g_replay.tick;
 }
 
 bool ReplayDriver::interceptLevelComplete() {
