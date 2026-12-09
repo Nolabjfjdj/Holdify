@@ -64,4 +64,4 @@ The solver core is fetched from https://github.com/gdsolver/gdsolver at a fixed 
 
 The solver reference documents Windows support and an experimental Android64 build. It does not document an iOS build. Holdify's iOS target now compiles and packages in CI, but the live editor capture, solver input generation, and in-game verification still need to be completed and tested on-device.
 
-Android32 is also not established by the solver reference. Each platform target must be validated independently.
+Android32 is not established by the solver reference and the pinned DP core currently fails its own state-layout static assertions on that target, so Android32 was removed from the CI matrix rather than reported as supported. The current CI matrix targets Win64, iOS, and Android64. The Windows build also exposed a ThinLTO/lld-link crash inside the solver archive; Holdify now disables LTO for that solver target on Windows, and this mitigation remains pending CI confirmation. Each platform target must be validated independently.
