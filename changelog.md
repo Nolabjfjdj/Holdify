@@ -2,9 +2,13 @@
 
 ## v0.1.1
 
-- Harden replay input validation and terminal-state handling.
-- Add automated regression tests for replay edge sequences.
-- Continue building the editor-to-temporary-playlayer conversion pipeline.
+- Add the editor AUTO button and conversion confirmation.
+- Connect the solver to an isolated temporary PlayLayer replay and verified trace capture.
+- Generate and apply Hold Auto Options Triggers only after returning to the editor.
+- Restore only Holdify-created trigger objects when toggling the conversion off.
+- Suppress level completion during verification and track the active PlayLayer directly for Geometry Dash 2.2091.
+- Refuse unsupported dual-player conversion.
+- Add automated regression tests for replay edge sequences and conversion data.
 
 ## v0.1.0
 
