@@ -278,6 +278,7 @@ void ConversionController::refreshButton() {
 void ConversionController::onEnter() {
     CCNode::onEnter();
     g_controller = this;
+    refreshButton();
 }
 
 void ConversionController::onExit() {
