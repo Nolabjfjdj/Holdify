@@ -114,6 +114,8 @@ Snapshot Service::snapshot() const {
 }
 
 void Service::run(std::string levelCsv, std::string planPath) {
+    dpcore::cancel(false);
+
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         if (m_cancelRequested) {
@@ -123,8 +125,6 @@ void Service::run(std::string levelCsv, std::string planPath) {
             return;
         }
     }
-
-    dpcore::cancel(false);
 
     int exitCode = -1;
     dpcore::SolveOutcome outcome;
