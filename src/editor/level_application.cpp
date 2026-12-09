@@ -1,11 +1,11 @@
 #include "level_application.hpp"
+#include "level_suffix.hpp"
 
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
 
 #include <algorithm>
-#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -68,30 +68,18 @@ bool applyConvertedLevel(
         return false;
     }
 
-    if (original.empty() || converted.size() <= original.size() ||
-        converted.compare(0, original.size(), original) != 0) {
-        error = "The converted level does not preserve the exact original level prefix.";
-        return false;
-    }
-
-    std::size_t suffixOffset = original.size();
-    if (original.back() != ';') {
-        if (converted.size() <= suffixOffset || converted[suffixOffset] != ';') {
-            error = "The converted level is missing the object separator after the original data.";
-            return false;
-        }
-        ++suffixOffset;
-    }
-
     if (editor->getLevelString() != original) {
         error = "The editor level changed after the conversion data was captured. Capture the level again before applying Hold Auto.";
         return false;
     }
 
-    std::string objects = converted.substr(suffixOffset);
+    std::string objects;
+    if (!extractObjectSuffix(original, converted, objects, error)) {
+        return false;
+    }
 
     const auto expectedCount = countObjects(objects);
-    if (objects.empty() || expectedCount == 0) {
+    if (expectedCount == 0) {
         error = "The converted level contains no additional objects.";
         return false;
     }
