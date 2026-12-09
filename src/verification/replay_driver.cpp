@@ -16,6 +16,7 @@ namespace {
 
 ReplaySnapshot g_replay;
 std::vector<InputEdge> g_edges;
+bool g_suppressCompletion = false;
 
 bool isActiveLayer(GJBaseGameLayer* layer) {
     auto* playLayer = PlayLayer::get();
@@ -79,6 +80,7 @@ bool ReplayDriver::armAfterReset(const std::vector<InputEdge>& edges) {
     }
 
     g_edges = edges;
+    g_suppressCompletion = true;
     g_replay = ReplaySnapshot{};
     g_replay.state = ReplayState::Running;
     return true;
@@ -187,16 +189,18 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
 }
 
 bool ReplayDriver::interceptLevelComplete() {
-    if (g_replay.state != ReplayState::Running) {
+    if (!g_suppressCompletion) {
         return false;
     }
 
-    if (g_replay.nextEdge == g_edges.size() &&
-        g_replay.transitions.size() == g_edges.size()) {
-        g_replay.state = ReplayState::TraceReady;
-        g_replay.error.clear();
-    } else {
-        fail("The game reached its end before the complete input trace was recorded.");
+    if (g_replay.state == ReplayState::Running) {
+        if (g_replay.nextEdge == g_edges.size() &&
+            g_replay.transitions.size() == g_edges.size()) {
+            g_replay.state = ReplayState::TraceReady;
+            g_replay.error.clear();
+        } else {
+            fail("The game reached its end before the complete input trace was recorded.");
+        }
     }
 
     return true;
