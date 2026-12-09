@@ -57,7 +57,7 @@ Before changing the editor level, retain the exact original level data string. R
 - The replay hook and initial state recorder are present, including suppression of the level-completion routine during conversion, but the orchestration that takes a solver snapshot, creates and launches a temporary level copy, arms the driver, waits for its trace, and forwards a successful trace to the Hold Auto builder is not implemented. The solver checkpoint API is exposed by the service, but no game-thread hook currently flies or judges those checkpoints. The repair loop is also not implemented.
 - The Options Trigger builder is implemented as a standalone conversion component, but it is not connected to the editor or supplied with a verified trace.
 - The editor button, confirmation popup, and exact restoration are not connected to the live editor yet. The standalone snapshot class only provides the storage/restore primitive.
-- The iOS, Win64, and Android64 targets, universal package job, and conversion/parser tests passed in workflow runs `48297153791`, `48297161243`, and `48297196612`. These runs include the Replay Driver and verified-trace-to-builder adapter. The latest level-copy helper build is still running. Compilation and packaging do not establish that the full Holdify feature is operational in Geometry Dash.
+- The iOS, Win64, and Android64 targets, universal package job, and conversion/parser tests all passed in workflow `48373323897` for commit `8ea74e54c43a0e82e81cf10a5d33be8a58342450`. Compilation and packaging do not establish that the full Holdify feature is operational in Geometry Dash.
 
 ## Third-party code
 
@@ -76,3 +76,8 @@ The latest workflow for commit `8ea74e54c43a0e82e81cf10a5d33be8a58342450` comple
 The pinned solver checkpoint contract has been inspected directly in `dp/src/dpcore.hpp`. A checkpoint carries a solve-call identifier, an ordered index, an anchor tick, a final input tick, and the input edges for that segment. The core expects the game integration to fly and judge each checkpoint in order through `passCheckpoint(call, index)`. It does not expose a simple player-position-only restore operation. The upstream integration restores substantially more than player coordinates, including player state, held-input state, camera state, object activation and area state, and other per-attempt data. Therefore Holdify must not acknowledge checkpoints based only on approximate coordinates or enable the channel without a real state-verification/restore implementation.
 
 A safe initial end-to-end route may run the solver without checkpoint subscription, then replay the complete candidate in a temporary PlayLayer and reject any mismatch or death. This avoids false checkpoint acknowledgements but does not provide the upstream repair loop. The editor scene must remain untouched until the replay trace is complete and the converted level can be reapplied safely. The temporary-scene lifecycle and editor reapplication are still unimplemented and require a verified Geode 2.2091 implementation before adding the Create button.
+
+
+## Builder input validation
+
+The standalone Hold Auto builder rejects an empty verified transition trace. A conversion containing only the initial control-disabling trigger would not represent a solved hold sequence and must not be accepted as a successful conversion. Unit tests cover this rejection and the snapshot clear/reset lifecycle.
