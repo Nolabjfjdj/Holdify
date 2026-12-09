@@ -222,13 +222,9 @@ bool ReplayDriver::interceptLevelComplete() {
 }
 
 bool ReplayDriver::shouldSkipPhysicsStep(GJBaseGameLayer* layer) {
-    const bool terminal = g_replay.state == ReplayState::TraceReady ||
-        g_replay.state == ReplayState::Died ||
-        g_replay.state == ReplayState::Failed ||
-        g_replay.state == ReplayState::Cancelled ||
-        g_replay.state == ReplayState::LevelChanged;
-
-    return g_suppressCompletion && terminal && isActiveLayer(layer);
+    return g_suppressCompletion &&
+        isTerminalReplayState(g_replay.state) &&
+        isActiveLayer(layer);
 }
 
 void ReplayDriver::disarmAfterPlayLayerExit() {
