@@ -33,8 +33,6 @@ jobs:
             os: windows-latest
           - target: iOS
             os: macos-latest
-          - target: Android32
-            os: ubuntu-latest
           - target: Android64
             os: ubuntu-latest
     runs-on: ${{ matrix.os }}
