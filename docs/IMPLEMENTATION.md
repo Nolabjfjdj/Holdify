@@ -96,3 +96,7 @@ The solver input parser requires strictly increasing ticks and rejects same-tick
 ## Hold Auto builder trace validation
 
 The Hold Auto builder now independently validates the verified trace before serializing Options Triggers. The trace must start with a player 1 press and then alternate press/release states. Player 2 edges are rejected by the current single-player builder, even if a caller bypasses the solver input parser and replay driver's validation. Regression tests cover release-first, repeated presses, and player 2 edges.
+
+## Replay terminal-state safety
+
+The temporary replay now freezes its own physics as soon as the driver reaches any terminal result: trace ready, death, failure, cancellation, or an unexpected PlayLayer change. This prevents a failed or cancelled candidate from continuing to simulate after the verifier has stopped injecting inputs. If the temporary PlayLayer exits while the driver is still running, the replay is marked as a level change instead of leaving a stale Running state that would block a later attempt. Completion suppression remains armed until the temporary PlayLayer exits, so the normal level-completion routine is still never invoked during the guarded replay.
