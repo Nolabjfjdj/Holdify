@@ -21,6 +21,14 @@ enum class ReplayState {
     LevelChanged
 };
 
+constexpr bool isTerminalReplayState(ReplayState state) {
+    return state == ReplayState::TraceReady ||
+        state == ReplayState::Died ||
+        state == ReplayState::Failed ||
+        state == ReplayState::Cancelled ||
+        state == ReplayState::LevelChanged;
+}
+
 struct ReplayTransition {
     long long tick = 0;
     float x = 0.0f;
