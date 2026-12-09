@@ -41,6 +41,24 @@ int main() {
     }
 
     {
+        const auto parsed = parseInputPlan("input=5,1\ninput=5,0\n");
+        assert(!parsed.ok);
+        assert(parsed.edges.empty());
+    }
+
+    {
+        const auto parsed = parseInputPlan("input=5,1\ninput=8,1\n");
+        assert(!parsed.ok);
+        assert(parsed.edges.empty());
+    }
+
+    {
+        const auto parsed = parseInputPlan("input=5,0\n");
+        assert(!parsed.ok);
+        assert(parsed.edges.empty());
+    }
+
+    {
         const auto parsed = parseInputPlan("attempt=1\ninput=0,1\n");
         assert(!parsed.ok);
         assert(parsed.edges.empty());
