@@ -41,7 +41,7 @@ bool ConversionController::init(LevelEditorLayer* editor) {
 
     m_editor = editor;
 
-    auto* sprite = ButtonSprite::create("HOLD", 0.8f);
+    auto* sprite = ButtonSprite::create("AUTO", 0.8f);
     if (!sprite) {
         return false;
     }
@@ -54,6 +54,18 @@ bool ConversionController::init(LevelEditorLayer* editor) {
     if (!m_button) {
         return false;
     }
+
+    m_cross = CCLabelBMFont::create("X", "bigFont.fnt");
+    if (!m_cross) {
+        return false;
+    }
+    m_cross->setScale(0.55f);
+    m_cross->setColor({255, 45, 45});
+    m_cross->setPosition({
+        m_button->getContentSize().width * 0.34f,
+        m_button->getContentSize().height * 0.32f
+    });
+    m_button->addChild(m_cross, 10);
 
     auto* menu = CCMenu::create();
     if (!menu) {
@@ -288,11 +300,8 @@ void ConversionController::refreshButton() {
         return;
     }
 
-    const char* caption = hasAppliedLevel() ? "HOLD X" : "HOLD";
-    auto* sprite = ButtonSprite::create(caption, 0.8f);
-    if (sprite) {
-        m_button->setSprite(sprite);
-        m_button->updateSprite();
+    if (m_cross) {
+        m_cross->setVisible(hasAppliedLevel());
     }
 }
 
