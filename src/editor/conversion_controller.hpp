@@ -9,7 +9,7 @@
 
 class LevelEditorLayer;
 class CCMenuItemSpriteExtra;
-class CCLabelBMFont;
+namespace cocos2d { class CCLabelBMFont; }
 
 namespace holdify::editor {
 
@@ -43,7 +43,7 @@ private:
 
     LevelEditorLayer* m_editor = nullptr;
     CCMenuItemSpriteExtra* m_button = nullptr;
-    CCLabelBMFont* m_cross = nullptr;
+    cocos2d::CCLabelBMFont* m_cross = nullptr;
     Phase m_phase = Phase::Idle;
     std::string m_original;
     std::string m_pendingConverted;
