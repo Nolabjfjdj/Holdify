@@ -18,6 +18,7 @@ public:
 
     bool init(LevelEditorLayer* editor);
     void update(float dt) override;
+    void onEnter() override;
     void onExit() override;
     void onButton(cocos2d::CCObject* sender);
     void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) override;
