@@ -2,6 +2,7 @@
 
 #include <Geode/Geode.hpp>
 #include <Geode/binding/FLAlertLayer.hpp>
+#include "../verification/input_plan.hpp"
 
 #include <string>
 #include <vector>
