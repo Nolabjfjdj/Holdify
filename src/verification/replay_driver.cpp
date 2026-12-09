@@ -1,4 +1,5 @@
 #include "replay_driver.hpp"
+#include "../editor/conversion_controller.hpp"
 
 #include "../conversion/hold_auto.hpp"
 
