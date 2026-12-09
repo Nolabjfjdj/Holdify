@@ -21,6 +21,10 @@ int main() {
     assert(built.level.find("1,2899,2,100,3,90,36,1,165,-1,199,-1;") != std::string::npos);
     assert(built.level.find("1,2899,2,120,3,110,36,1,165,1,199,1,4,1;") != std::string::npos);
 
+    const auto emptyTrace = buildHoldAuto(original, {}, false);
+    assert(!emptyTrace.ok);
+    assert(emptyTrace.level.empty());
+
     const auto dual = buildHoldAuto(original, trace, true);
     assert(!dual.ok);
 
@@ -43,6 +47,11 @@ int main() {
     assert(restored == original);
     assert(!snapshot.isConverted());
     assert(!snapshot.restore(restored));
+    assert(!snapshot.capture(""));
+    assert(snapshot.capture(original));
+    snapshot.clear();
+    assert(!snapshot.isCaptured());
+    assert(!snapshot.isConverted());
 
     return 0;
 }
