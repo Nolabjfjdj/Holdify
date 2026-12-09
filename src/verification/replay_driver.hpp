@@ -8,6 +8,7 @@
 #include <vector>
 
 class GJBaseGameLayer;
+class PlayLayer;
 
 namespace holdify::verification {
 
@@ -74,9 +75,11 @@ public:
     // Called only by the GJBaseGameLayer processCommands hook.
     static void beforeStep(GJBaseGameLayer* layer);
     static void afterStep(GJBaseGameLayer* layer);
-    static bool interceptLevelComplete();
+    static bool interceptLevelComplete(GJBaseGameLayer* layer);
     static bool shouldSkipPhysicsStep(GJBaseGameLayer* layer);
-    static void disarmAfterPlayLayerExit();
+    static void setActivePlayLayer(PlayLayer* layer);
+    static void disarmAfterPlayLayerExit(PlayLayer* layer);
+    static PlayLayer* activePlayLayer();
 };
 
 }
