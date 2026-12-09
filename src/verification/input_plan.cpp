@@ -34,6 +34,7 @@ InputPlan parseInputPlan(const std::string& plan) {
     std::size_t position = 0;
     bool firstLine = true;
     bool foundInput = false;
+    bool previousPressed = false;
     long long previousTick = -1;
 
     while (position < plan.size()) {
@@ -94,14 +95,22 @@ InputPlan parseInputPlan(const std::string& plan) {
             return result;
         }
 
-        if (tick < previousTick) {
-            result.error = "The input plan is not ordered by physics tick.";
+        if (tick <= previousTick) {
+            result.error = "The input plan must contain at most one strictly ordered button transition per physics tick.";
             result.edges.clear();
             return result;
         }
 
-        result.edges.push_back({tick, mask == 1});
+        const bool pressed = mask == 1;
+        if (pressed == previousPressed) {
+            result.error = "The input plan contains a button state that does not change. Only real press/release transitions are accepted.";
+            result.edges.clear();
+            return result;
+        }
+
+        result.edges.push_back({tick, pressed});
         previousTick = tick;
+        previousPressed = pressed;
         foundInput = true;
     }
 
