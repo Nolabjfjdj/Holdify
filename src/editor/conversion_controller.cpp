@@ -42,7 +42,7 @@ bool ConversionController::init(LevelEditorLayer* editor) {
     m_editor = editor;
     g_controller = this;
 
-    auto* sprite = ButtonSprite::create("HOLD", 40);
+    auto* sprite = ButtonSprite::create("HOLD", 0.8f);
     if (!sprite) {
         return false;
     }
@@ -66,6 +66,7 @@ bool ConversionController::init(LevelEditorLayer* editor) {
     m_button->setPosition({size.width - 42.0f, size.height - 82.0f});
     addChild(menu, 1000);
 
+    refreshButton();
     scheduleUpdate();
     return true;
 }
@@ -81,6 +82,7 @@ void ConversionController::onButton(cocos2d::CCObject*) {
             showMessage(error);
             return;
         }
+        refreshButton();
         showMessage("Le niveau original a été restauré.");
         return;
     }
@@ -262,7 +264,7 @@ void ConversionController::refreshButton() {
     }
 
     const char* caption = hasAppliedLevel() ? "HOLD X" : "HOLD";
-    auto* sprite = ButtonSprite::create(caption, 40);
+    auto* sprite = ButtonSprite::create(caption, 0.8f);
     if (sprite) {
         m_button->setSprite(sprite);
         m_button->updateSprite();
