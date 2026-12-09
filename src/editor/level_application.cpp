@@ -4,6 +4,7 @@
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/modify/LevelEditorLayer.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -133,13 +134,17 @@ bool restoreConvertedLevel(std::string& error) {
         return false;
     }
 
+    bool removedAny = false;
     for (auto* object : g_addedObjects) {
-        if (object) {
+        if (object && std::find(editor->m_objectVector.begin(), editor->m_objectVector.end(), object) != editor->m_objectVector.end()) {
             editor->removeObject(object, true);
+            removedAny = true;
         }
     }
 
-    editor->dirtifyTriggers();
+    if (removedAny) {
+        editor->dirtifyTriggers();
+    }
     releaseAddedObjects();
     g_editor = nullptr;
     g_originalLevel.clear();
