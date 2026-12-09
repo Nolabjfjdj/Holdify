@@ -1,5 +1,7 @@
 #include "solver_service.hpp"
 
+#include "../verification/input_plan.hpp"
+
 #include <Geode/Geode.hpp>
 
 #include <dpcore.hpp>
@@ -174,8 +176,15 @@ void Service::run(std::string levelCsv, std::string planPath) {
         m_snapshot.state = State::Cancelled;
         m_snapshot.message = "Search cancelled.";
     } else if (outcome.verdict == dpcore::OutcomeSolved && !m_snapshot.plan.empty()) {
-        m_snapshot.state = State::Solved;
-        m_snapshot.message = "A candidate plan was produced. It still needs in-game verification.";
+        const auto parsed = verification::parseInputPlan(m_snapshot.plan);
+        if (!parsed.ok) {
+            m_snapshot.state = State::Failed;
+            m_snapshot.message = "The solver plan cannot be replayed safely: " + parsed.error;
+        } else {
+            m_snapshot.edges = parsed.edges;
+            m_snapshot.state = State::Solved;
+            m_snapshot.message = "A single-player candidate plan was parsed. It still needs in-game verification.";
+        }
     } else if (outcome.verdict == dpcore::OutcomePartial) {
         m_snapshot.state = State::Partial;
         m_snapshot.message = "The search found a partial route, not a verified clear.";
