@@ -33,7 +33,7 @@ void rollbackAddedObjects(LevelEditorLayer* editor) {
             }
         }
     }
-    if (!g_addedObjects.empty()) {
+    if (editor && !g_addedObjects.empty()) {
         editor->dirtifyTriggers();
     }
     releaseAddedObjects();
@@ -98,13 +98,18 @@ bool applyConvertedLevel(
     const auto createdCount = static_cast<std::size_t>(created->count());
     for (unsigned int index = 0; index < created->count(); ++index) {
         auto* object = static_cast<GameObject*>(created->objectAtIndex(index));
-        if (!object || object->m_objectID != 2899) {
+        if (!object) {
             rollbackAddedObjects(editor);
-            error = "Geometry Dash returned an invalid object while creating Hold Auto triggers. The partial changes were rolled back.";
+            error = "Geometry Dash returned an empty object while creating Hold Auto triggers. The partial changes were rolled back.";
             return false;
         }
         object->retain();
         g_addedObjects.push_back(object);
+        if (object->m_objectID != 2899) {
+            rollbackAddedObjects(editor);
+            error = "Geometry Dash returned an invalid object while creating Hold Auto triggers. The partial changes were rolled back.";
+            return false;
+        }
     }
 
     if (createdCount != expectedCount || g_addedObjects.size() != expectedCount) {
