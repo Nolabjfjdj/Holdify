@@ -69,18 +69,12 @@ bool ReplayDriver::armAfterReset(const std::vector<InputEdge>& edges) {
         return false;
     }
 
-    long long previousTick = -1;
-    bool previousPressed = false;
-    for (const auto& edge : edges) {
-        if (edge.tick < 0 || edge.tick <= previousTick || edge.pressed == previousPressed) {
-            g_replay = ReplaySnapshot{};
-            g_replay.state = ReplayState::Failed;
-            g_replay.error = "The candidate input plan contains a duplicate tick or a button state that does not represent a new transition.";
-            g_edges.clear();
-            return false;
-        }
-        previousTick = edge.tick;
-        previousPressed = edge.pressed;
+    if (!isValidReplayEdgeSequence(edges)) {
+        g_replay = ReplaySnapshot{};
+        g_replay.state = ReplayState::Failed;
+        g_replay.error = "The candidate input plan contains a duplicate tick or a button state that does not represent a new transition.";
+        g_edges.clear();
+        return false;
     }
 
     g_edges = edges;
