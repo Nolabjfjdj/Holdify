@@ -1,5 +1,7 @@
 #include "replay_driver.hpp"
 
+#include "../conversion/hold_auto.hpp"
+
 #include <Geode/binding/GJBaseGameLayer.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/binding/PlayerObject.hpp>
@@ -95,6 +97,35 @@ void ReplayDriver::cancel() {
 
 ReplaySnapshot ReplayDriver::snapshot() {
     return g_replay;
+}
+
+conversion::BuildResult ReplayDriver::buildVerifiedHoldAuto(
+    const std::string& originalLevel,
+    bool dual
+) {
+    conversion::BuildResult result;
+    if (g_replay.state != ReplayState::Completed) {
+        result.error = "The replay has not completed successfully.";
+        return result;
+    }
+
+    if (g_replay.transitions.size() != g_edges.size()) {
+        result.error = "The recorded trace does not contain every planned input edge.";
+        return result;
+    }
+
+    std::vector<conversion::InputTransition> transitions;
+    transitions.reserve(g_replay.transitions.size());
+    for (const auto& edge : g_replay.transitions) {
+        transitions.push_back({
+            static_cast<double>(edge.x),
+            static_cast<double>(edge.y),
+            edge.pressed,
+            false
+        });
+    }
+
+    return conversion::buildHoldAuto(originalLevel, transitions, dual);
 }
 
 void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
