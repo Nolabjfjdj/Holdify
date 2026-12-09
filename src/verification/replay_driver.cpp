@@ -1,9 +1,10 @@
 #include "replay_driver.hpp"
-#include "../editor/conversion_controller.hpp"
 
+#include "../editor/conversion_controller.hpp"
 #include "../conversion/hold_auto.hpp"
 
 #include <Geode/binding/GJBaseGameLayer.hpp>
+#include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/PlayLayer.hpp>
 #include <Geode/binding/PlayerObject.hpp>
 #include <Geode/modify/PlayLayer.hpp>
@@ -18,10 +19,11 @@ namespace {
 ReplaySnapshot g_replay;
 std::vector<InputEdge> g_edges;
 bool g_suppressCompletion = false;
+PlayLayer* g_activePlayLayer = nullptr;
 
 bool isActiveLayer(GJBaseGameLayer* layer) {
-    auto* playLayer = PlayLayer::get();
-    return playLayer && static_cast<GJBaseGameLayer*>(playLayer) == layer;
+    return g_activePlayLayer &&
+        static_cast<GJBaseGameLayer*>(g_activePlayLayer) == layer;
 }
 
 void fail(const char* message) {
@@ -36,7 +38,7 @@ void inspectEndState(GJBaseGameLayer* layer) {
         return;
     }
 
-    auto* playLayer = PlayLayer::get();
+    auto* playLayer = g_activePlayLayer;
     if (!layer->m_player1) {
         fail("Player 1 is unavailable during replay.");
         return;
@@ -74,6 +76,14 @@ bool ReplayDriver::armAfterReset(const std::vector<InputEdge>& edges) {
         g_replay = ReplaySnapshot{};
         g_replay.state = ReplayState::Failed;
         g_replay.error = "The candidate input plan contains a duplicate tick or a button state that does not represent a new transition.";
+        g_edges.clear();
+        return false;
+    }
+
+    if (!g_activePlayLayer) {
+        g_replay = ReplaySnapshot{};
+        g_replay.state = ReplayState::Failed;
+        g_replay.error = "The temporary PlayLayer was not initialized.";
         g_edges.clear();
         return false;
     }
@@ -131,7 +141,7 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
     }
 
     if (!isActiveLayer(layer)) {
-        if (!PlayLayer::get()) {
+        if (!g_activePlayLayer) {
             return;
         }
         g_replay.state = ReplayState::LevelChanged;
@@ -139,7 +149,7 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
         return;
     }
 
-    auto* playLayer = PlayLayer::get();
+    auto* playLayer = g_activePlayLayer;
     if (!layer->m_player1) {
         fail("Player 1 is unavailable during replay.");
         return;
@@ -177,7 +187,6 @@ void ReplayDriver::beforeStep(GJBaseGameLayer* layer) {
         layer->handleButton(edge.pressed, 1, true);
         ++g_replay.nextEdge;
     }
-
 }
 
 void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
@@ -185,7 +194,12 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
         return;
     }
 
-    if (!isActiveLayer(layer) && !PlayLayer::get()) {
+    if (!isActiveLayer(layer)) {
+        if (!g_activePlayLayer) {
+            return;
+        }
+        g_replay.state = ReplayState::LevelChanged;
+        g_replay.error = "The active PlayLayer changed during replay.";
         return;
     }
 
@@ -204,8 +218,8 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
     ++g_replay.tick;
 }
 
-bool ReplayDriver::interceptLevelComplete() {
-    if (!g_suppressCompletion) {
+bool ReplayDriver::interceptLevelComplete(GJBaseGameLayer* layer) {
+    if (!g_suppressCompletion || !isActiveLayer(layer)) {
         return false;
     }
 
@@ -222,15 +236,41 @@ bool ReplayDriver::shouldSkipPhysicsStep(GJBaseGameLayer* layer) {
         isActiveLayer(layer);
 }
 
-void ReplayDriver::disarmAfterPlayLayerExit() {
+void ReplayDriver::setActivePlayLayer(PlayLayer* layer) {
+    g_activePlayLayer = layer;
+}
+
+PlayLayer* ReplayDriver::activePlayLayer() {
+    return g_activePlayLayer;
+}
+
+void ReplayDriver::disarmAfterPlayLayerExit(PlayLayer* layer) {
+    if (g_activePlayLayer && g_activePlayLayer != layer) {
+        return;
+    }
+
     if (g_replay.state == ReplayState::Running) {
         g_replay.state = ReplayState::LevelChanged;
         g_replay.error = "The temporary PlayLayer exited before replay verification finished.";
     }
+
     g_suppressCompletion = false;
+    if (g_activePlayLayer == layer) {
+        g_activePlayLayer = nullptr;
+    }
 }
 
 }
+
+class $modify(HoldifyReplayPlayLayerInit, PlayLayer) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) {
+            return false;
+        }
+        holdify::verification::ReplayDriver::setActivePlayLayer(this);
+        return true;
+    }
+};
 
 class $modify(GJBaseGameLayer) {
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
@@ -243,27 +283,25 @@ class $modify(GJBaseGameLayer) {
     }
 };
 
-
 class $modify(HoldifyReplayPlayLayer, PlayLayer) {
     void levelComplete() {
-        if (holdify::verification::ReplayDriver::interceptLevelComplete()) {
+        if (holdify::verification::ReplayDriver::interceptLevelComplete(this)) {
             return;
         }
         PlayLayer::levelComplete();
     }
 };
 
-
 class $modify(HoldifyReplayPlayLayerQuit, PlayLayer) {
     void onQuit() {
-        holdify::verification::ReplayDriver::disarmAfterPlayLayerExit();
+        holdify::verification::ReplayDriver::disarmAfterPlayLayerExit(this);
         PlayLayer::onQuit();
     }
 };
 
 class $modify(HoldifyReplayPlayLayerExit, PlayLayer) {
     void onExit() {
-        holdify::verification::ReplayDriver::disarmAfterPlayLayerExit();
+        holdify::verification::ReplayDriver::disarmAfterPlayLayerExit(this);
         PlayLayer::onExit();
     }
 };
@@ -271,6 +309,9 @@ class $modify(HoldifyReplayPlayLayerExit, PlayLayer) {
 class $modify(HoldifyReplayPlayLayerUpdate, PlayLayer) {
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
+        if (holdify::verification::ReplayDriver::activePlayLayer() != this) {
+            return;
+        }
         const auto replay = holdify::verification::ReplayDriver::snapshot();
         if (holdify::verification::isTerminalReplayState(replay.state)) {
             holdify::editor::ConversionController::finishReplay();
