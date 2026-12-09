@@ -1,0 +1,51 @@
+#pragma once
+
+#include "input_plan.hpp"
+
+#include <cstddef>
+#include <string>
+#include <vector>
+
+class GJBaseGameLayer;
+
+namespace holdify::verification {
+
+enum class ReplayState {
+    Idle,
+    Running,
+    Completed,
+    Died,
+    Failed,
+    Cancelled,
+    LevelChanged
+};
+
+struct ReplayTransition {
+    long long tick = 0;
+    float x = 0.0f;
+    float y = 0.0f;
+    bool pressed = false;
+};
+
+struct ReplaySnapshot {
+    ReplayState state = ReplayState::Idle;
+    long long tick = 0;
+    std::size_t nextEdge = 0;
+    std::vector<ReplayTransition> transitions;
+    std::string error;
+};
+
+class ReplayDriver {
+public:
+    // Call on the game thread immediately after resetting the target PlayLayer.
+    // The first following processCommands call is treated as physics tick zero.
+    static bool armAfterReset(const std::vector<InputEdge>& edges);
+    static void cancel();
+    static ReplaySnapshot snapshot();
+
+    // Called only by the GJBaseGameLayer processCommands hook.
+    static void beforeStep(GJBaseGameLayer* layer);
+    static void afterStep(GJBaseGameLayer* layer);
+};
+
+}
