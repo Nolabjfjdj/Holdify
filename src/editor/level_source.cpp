@@ -2,8 +2,6 @@
 
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/binding/GameObject.hpp>
-#include <Geode/utils/cocos.hpp>
-
 #include <dpcore.hpp>
 
 #include <algorithm>
@@ -44,7 +42,7 @@ LevelSource captureCurrentLevel() {
     csv << "id,type,cx,cy,w,h,groups,uid,radius,rot,sy0,sy1,shz,sdir,sup,w0,h0\n";
     csv << std::setprecision(9);
 
-    for (auto* object : geode::cocos::CCArrayExt<GameObject*>(editor->m_objects)) {
+    for (auto* object : editor->m_objectVector) {
         if (!object || object->m_classType != GameObjectClassType::Game) {
             continue;
         }
