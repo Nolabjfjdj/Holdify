@@ -222,7 +222,10 @@ void ConversionController::finishReplayInternal() {
 
     conversion::BuildResult converted;
     if (replay.state == verification::ReplayState::TraceReady) {
-        converted = verification::ReplayDriver::buildVerifiedHoldAuto(m_original, false);
+        converted = verification::ReplayDriver::buildVerifiedHoldAuto(
+            m_original,
+            m_editor && m_editor->m_level && m_editor->m_level->m_twoPlayerMode
+        );
     } else {
         converted.error = replay.error.empty()
             ? "Le parcours n'a pas pu être vérifié dans le niveau temporaire."
