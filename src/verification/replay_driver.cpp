@@ -222,12 +222,20 @@ bool ReplayDriver::interceptLevelComplete() {
 }
 
 bool ReplayDriver::shouldSkipPhysicsStep(GJBaseGameLayer* layer) {
-    return g_suppressCompletion &&
-        g_replay.state == ReplayState::TraceReady &&
-        isActiveLayer(layer);
+    const bool terminal = g_replay.state == ReplayState::TraceReady ||
+        g_replay.state == ReplayState::Died ||
+        g_replay.state == ReplayState::Failed ||
+        g_replay.state == ReplayState::Cancelled ||
+        g_replay.state == ReplayState::LevelChanged;
+
+    return g_suppressCompletion && terminal && isActiveLayer(layer);
 }
 
 void ReplayDriver::disarmAfterPlayLayerExit() {
+    if (g_replay.state == ReplayState::Running) {
+        g_replay.state = ReplayState::LevelChanged;
+        g_replay.error = "The temporary PlayLayer exited before replay verification finished.";
+    }
     g_suppressCompletion = false;
 }
 
