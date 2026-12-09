@@ -54,7 +54,7 @@ Before changing the editor level, retain the exact original level data string. R
 - The in-game replay verifier, player-state recorder, and repair loop are not implemented yet. The solver checkpoint API is exposed by the service, but no game-thread hook currently flies or judges those checkpoints.
 - The Options Trigger builder is implemented as a standalone conversion component, but it is not connected to the editor or supplied with a verified trace.
 - The editor button, confirmation popup, and exact restoration are not connected to the live editor yet. The standalone snapshot class only provides the storage/restore primitive.
-- The iOS target compiled and packaged successfully in GitHub Actions for commit `8e6be65`. This confirms compilation and packaging only, not that the full Holdify feature is operational in Geometry Dash.
+- The iOS target compiled and packaged successfully in GitHub Actions. The latest verified workflow (`48245777763`, commit `d52a2b3`) passed the conversion tests and built Win64, iOS, and Android64, then generated the universal `.geode` artifact. This confirms compilation and packaging only, not that the full Holdify feature is operational in Geometry Dash.
 
 ## Third-party code
 
@@ -64,4 +64,4 @@ The solver core is fetched from https://github.com/gdsolver/gdsolver at a fixed 
 
 The solver reference documents Windows support and an experimental Android64 build. It does not document an iOS build. Holdify's iOS target now compiles and packages in CI, but the live editor capture, solver input generation, and in-game verification still need to be completed and tested on-device.
 
-Android32 is not established by the solver reference and the pinned DP core currently fails its own state-layout static assertions on that target, so Android32 was removed from the CI matrix rather than reported as supported. The current CI matrix targets Win64, iOS, and Android64. The Windows build also exposed a ThinLTO/lld-link crash inside the solver archive; Holdify now disables LTO for that solver target on Windows, and this mitigation remains pending CI confirmation. Each platform target must be validated independently.
+Android32 is not established by the solver reference and the pinned DP core currently fails its own state-layout static assertions on that target, so Android32 was removed from the CI matrix rather than reported as supported. The current CI matrix targets Win64, iOS, and Android64. The Windows build previously exposed a ThinLTO/lld-link crash inside the solver archive. Holdify disables LTO for that solver target on Windows, and the mitigation is now confirmed by the successful Win64 build in workflow `48245777763`. Each platform target must still be validated independently in Geometry Dash.
