@@ -237,6 +237,12 @@ bool ReplayDriver::shouldSkipPhysicsStep(GJBaseGameLayer* layer) {
 }
 
 void ReplayDriver::setActivePlayLayer(PlayLayer* layer) {
+    if (g_replay.state == ReplayState::Running &&
+        g_activePlayLayer && g_activePlayLayer != layer) {
+        g_replay.state = ReplayState::LevelChanged;
+        g_replay.error = "A different PlayLayer was initialized during replay.";
+        return;
+    }
     g_activePlayLayer = layer;
 }
 
