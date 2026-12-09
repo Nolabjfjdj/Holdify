@@ -14,7 +14,7 @@ namespace holdify::verification {
 enum class ReplayState {
     Idle,
     Running,
-    Completed,
+    TraceReady,
     Died,
     Failed,
     Cancelled,
@@ -48,6 +48,7 @@ public:
     // Called only by the GJBaseGameLayer processCommands hook.
     static void beforeStep(GJBaseGameLayer* layer);
     static void afterStep(GJBaseGameLayer* layer);
+    static bool interceptLevelComplete();
 };
 
 }
