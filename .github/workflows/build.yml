@@ -24,6 +24,8 @@ jobs:
           ./hold-auto-tests
           g++ -std=c++23 -Wall -Wextra -Werror -Isrc/verification src/verification/input_plan.cpp tests/input_plan_tests.cpp -o input-plan-tests
           ./input-plan-tests
+          g++ -std=c++23 -Wall -Wextra -Werror -Isrc/editor src/editor/level_suffix.cpp tests/level_suffix_tests.cpp -o level-suffix-tests
+          ./level-suffix-tests
 
   build:
     name: Build ${{ matrix.target }}
