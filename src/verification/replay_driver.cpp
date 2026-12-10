@@ -116,8 +116,8 @@ conversion::BuildResult ReplayDriver::buildVerifiedHoldAuto(
         return result;
     }
 
-    if (g_replay.transitions.size() != g_edges.size()) {
-        result.error = "The recorded trace does not contain every planned input edge.";
+    if (!isValidRecordedReplayTrace(g_edges, g_replay.transitions)) {
+        result.error = "The recorded in-game trace does not exactly match the solver input plan or contains invalid player coordinates.";
         return result;
     }
 
