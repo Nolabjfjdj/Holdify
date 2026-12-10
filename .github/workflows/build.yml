@@ -27,6 +27,8 @@ jobs:
           ./input-plan-tests
           g++ -std=c++23 -Wall -Wextra -Werror -Isrc/verification -Isrc/conversion tests/replay_state_tests.cpp -o replay-state-tests
           ./replay-state-tests
+          g++ -std=c++23 -Wall -Wextra -Werror -Isrc/verification -Isrc/solver -Isrc/conversion src/verification/checkpoint_plan.cpp tests/checkpoint_plan_tests.cpp -o checkpoint-plan-tests
+          ./checkpoint-plan-tests
           g++ -std=c++23 -Wall -Wextra -Werror -Isrc/editor src/editor/level_suffix.cpp tests/level_suffix_tests.cpp -o level-suffix-tests
           ./level-suffix-tests
 
