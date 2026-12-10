@@ -66,6 +66,16 @@ int main() {
     };
     assert(!buildCheckpointReplayPlan(overlappingPrefix, checkpoint).ok);
 
+    const std::vector<InputEdge> heldPrefix{
+        {0, true}
+    };
+    auto releaseCheckpoint = checkpoint;
+    releaseCheckpoint.edges = {{15, 0}, {24, 1}};
+    const auto heldAcrossAnchor = buildCheckpointReplayPlan(heldPrefix, releaseCheckpoint);
+    assert(heldAcrossAnchor.ok);
+    assert(heldAcrossAnchor.edges.size() == 3);
+    assert(heldAcrossAnchor.edges[1].tick == 15 && !heldAcrossAnchor.edges[1].pressed);
+
     const auto standalone = buildCheckpointReplayPlan({}, checkpoint);
     assert(standalone.ok);
     assert(standalone.edges.size() == checkpoint.edges.size());
