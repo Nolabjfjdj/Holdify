@@ -40,6 +40,10 @@ constexpr bool isValidReplayEdgeSequence(const std::vector<InputEdge>& edges) {
     return true;
 }
 
+constexpr bool isCompleteReplayTrace(std::size_t nextEdge, std::size_t edgeCount, std::size_t recordedCount) {
+    return edgeCount > 0 && nextEdge == edgeCount && recordedCount == edgeCount;
+}
+
 constexpr bool isTerminalReplayState(ReplayState state) {
     return state == ReplayState::TraceReady ||
         state == ReplayState::Died ||
