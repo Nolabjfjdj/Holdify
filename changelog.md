@@ -16,6 +16,7 @@ First functional release of Holdify.
 - Require the complete planned input sequence to be recorded before accepting a trace.
 - Reject replay runs that die, change PlayLayer unexpectedly, miss an input edge, or reach the normal level-completion path.
 - Build Hold Auto Options Triggers from the verified trace.
+- Assign generated Options Triggers to the next free editor layer, matching the reference Hold Auto format.
 - Apply generated triggers only after returning to the editor.
 - Remove only Holdify-created trigger objects when reversing the conversion.
 - Skip empty editor object slots during level export.

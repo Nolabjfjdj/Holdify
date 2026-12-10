@@ -1,8 +1,12 @@
 #include "hold_auto.hpp"
 
+#include <charconv>
 #include <cmath>
 #include <iomanip>
+#include <set>
 #include <sstream>
+#include <string_view>
+#include <system_error>
 
 namespace holdify::conversion {
 namespace {
@@ -24,30 +28,92 @@ std::string number(double value) {
     return result;
 }
 
+bool findNextEditorLayer(const std::string& level, int& nextLayer) {
+    const auto headerEnd = level.find(';');
+    if (headerEnd == std::string::npos) {
+        return false;
+    }
+
+    std::set<int> usedLayers;
+    std::size_t start = headerEnd + 1;
+
+    while (start < level.size()) {
+        const auto end = level.find(';', start);
+        const auto objectEnd = end == std::string::npos ? level.size() : end;
+        if (objectEnd > start) {
+            std::string_view object(level.data() + start, objectEnd - start);
+            std::size_t fieldStart = 0;
+            while (fieldStart < object.size()) {
+                const auto keyEnd = object.find(',', fieldStart);
+                if (keyEnd == std::string_view::npos) {
+                    break;
+                }
+
+                const auto valueStart = keyEnd + 1;
+                const auto valueEnd = object.find(',', valueStart);
+                const auto key = object.substr(fieldStart, keyEnd - fieldStart);
+                const auto value = object.substr(
+                    valueStart,
+                    valueEnd == std::string_view::npos
+                        ? object.size() - valueStart
+                        : valueEnd - valueStart
+                );
+
+                if (key == "20") {
+                    int layer = 0;
+                    const auto parsed = std::from_chars(
+                        value.data(),
+                        value.data() + value.size(),
+                        layer
+                    );
+                    if (value.empty() || parsed.ec != std::errc{} ||
+                        parsed.ptr != value.data() + value.size() || layer < 0) {
+                        return false;
+                    }
+                    usedLayers.insert(layer);
+                    break;
+                }
+
+                if (valueEnd == std::string_view::npos) {
+                    break;
+                }
+                fieldStart = valueEnd + 1;
+            }
+
+        }
+
+        if (end == std::string::npos) {
+            break;
+        }
+        start = end + 1;
+    }
+
+    nextLayer = 1;
+    while (usedLayers.contains(nextLayer) && nextLayer < 1000) {
+        ++nextLayer;
+    }
+    return nextLayer < 1000;
+}
+
 std::string makeOptionsTrigger(
     double x,
     double y,
     bool pressed,
     bool initial,
-    bool player2,
-    bool dual
+    int editorLayer
 ) {
     std::ostringstream object;
     object << "1,2899,2," << number(x) << ",3," << number(y);
 
     if (initial) {
-        object << ",155,1,36,1,165,1,199,1,61,0";
+        object << ",155,1,36,1,165,1,199,1,20,"
+               << editorLayer << ",61,0";
         return object.str();
     }
 
-    object << ",36,1";
+    object << ",36,1,20," << editorLayer;
     const char* value = pressed ? "-1" : "1";
-
-    if (dual) {
-        object << (player2 ? ",199," : ",165,") << value;
-    } else {
-        object << ",165," << value << ",199," << value;
-    }
+    object << ",165," << value << ",199," << value;
 
     if (!pressed) {
         object << ",4,1";
@@ -136,6 +202,12 @@ BuildResult buildHoldAuto(
         return result;
     }
 
+    int editorLayer = 0;
+    if (!findNextEditorLayer(originalLevel, editorLayer)) {
+        result.error = "Holdify could not determine a free editor layer for its Options Triggers.";
+        return result;
+    }
+
     bool previousPressed = false;
     bool firstTransition = true;
     for (const auto& transition : transitions) {
@@ -164,7 +236,7 @@ BuildResult buildHoldAuto(
         generated << ';';
     }
 
-    generated << makeOptionsTrigger(-15.0, -15.0, false, true, false, dual) << ';';
+    generated << makeOptionsTrigger(-15.0, -15.0, false, true, editorLayer) << ';';
 
     for (const auto& transition : transitions) {
         generated << makeOptionsTrigger(
@@ -172,8 +244,7 @@ BuildResult buildHoldAuto(
             transition.y - 90.0,
             transition.pressed,
             false,
-            transition.player2,
-            dual
+            editorLayer
         ) << ';';
     }
 

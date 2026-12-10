@@ -17,9 +17,23 @@ int main() {
     const auto built = buildHoldAuto(original, trace, false);
     assert(built.ok);
     assert(built.level.rfind(original, 0) == 0);
-    assert(built.level.find("1,2899,2,-15,3,-15,155,1,36,1,165,1,199,1,61,0;") != std::string::npos);
-    assert(built.level.find("1,2899,2,100,3,90,36,1,165,-1,199,-1;") != std::string::npos);
-    assert(built.level.find("1,2899,2,120,3,110,36,1,165,1,199,1,4,1;") != std::string::npos);
+    assert(built.level.find("1,2899,2,-15,3,-15,155,1,36,1,165,1,199,1,20,1,61,0;") != std::string::npos);
+    assert(built.level.find("1,2899,2,100,3,90,36,1,20,1,165,-1,199,-1;") != std::string::npos);
+    assert(built.level.find("1,2899,2,120,3,110,36,1,20,1,165,1,199,1,4,1;") != std::string::npos);
+
+    const std::string occupiedLayers = "level-metadata;1,1,2,0,3,0,20,1;1,1,2,30,3,0,20,2;";
+    const auto nextLayer = buildHoldAuto(occupiedLayers, trace, false);
+    assert(nextLayer.ok);
+    assert(nextLayer.level.find(",20,3,61,0;") != std::string::npos);
+    assert(nextLayer.level.find(",36,1,20,3,165,-1,199,-1;") != std::string::npos);
+
+    const std::string gapLayers = "level-metadata;1,1,2,0,3,0,20,1;1,1,2,30,3,0,20,3;";
+    const auto gapLayer = buildHoldAuto(gapLayers, trace, false);
+    assert(gapLayer.ok);
+    assert(gapLayer.level.find(",20,2,61,0;") != std::string::npos);
+
+    const std::string invalidLayer = "level-metadata;1,1,2,0,3,0,20,invalid;";
+    assert(!buildHoldAuto(invalidLayer, trace, false).ok);
 
     const auto emptyTrace = buildHoldAuto(original, {}, false);
     assert(!emptyTrace.ok);
