@@ -1,10 +1,29 @@
 #include "checkpoint_plan.hpp"
 
-#include "replay_driver.hpp"
-
 #include <algorithm>
 
 namespace holdify::verification {
+namespace {
+
+bool isValidInputSequence(const std::vector<InputEdge>& edges) {
+    if (edges.empty()) {
+        return false;
+    }
+
+    long long previousTick = -1;
+    bool previousPressed = false;
+    for (const auto& edge : edges) {
+        if (edge.tick < 0 || edge.tick <= previousTick ||
+            edge.pressed == previousPressed) {
+            return false;
+        }
+        previousTick = edge.tick;
+        previousPressed = edge.pressed;
+    }
+    return true;
+}
+
+}
 
 CheckpointPlanResult buildCheckpointReplayPlan(
     const std::vector<InputEdge>& verifiedPrefix,
@@ -22,7 +41,7 @@ CheckpointPlanResult buildCheckpointReplayPlan(
         return result;
     }
 
-    if (!verifiedPrefix.empty() && !isValidReplayEdgeSequence(verifiedPrefix)) {
+    if (!verifiedPrefix.empty() && !isValidInputSequence(verifiedPrefix)) {
         result.error = "The previously verified input prefix is invalid.";
         return result;
     }
@@ -56,7 +75,7 @@ CheckpointPlanResult buildCheckpointReplayPlan(
         }
     );
 
-    if (!isValidReplayEdgeSequence(result.edges)) {
+    if (!isValidInputSequence(result.edges)) {
         result.edges.clear();
         result.error = "The checkpoint cannot be joined to the verified prefix as a valid press/release sequence.";
         return result;
