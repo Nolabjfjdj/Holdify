@@ -1,6 +1,5 @@
 #include "level_application.hpp"
 #include "level_suffix.hpp"
-#include "../verification/replay_driver.hpp"
 
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
@@ -160,13 +159,17 @@ void clearAppliedLevel() {
     g_convertedLevel.clear();
 }
 
+void clearAppliedLevelForDifferentEditor(LevelEditorLayer* editor) {
+    if (g_editor && g_editor != editor) {
+        clearAppliedLevel();
+    }
+}
+
 }
 
 class $modify(HoldifyLevelEditorLayer, LevelEditorLayer) {
-    void onExit() {
-        if (!holdify::verification::ReplayDriver::activePlayLayer()) {
-            holdify::editor::clearAppliedLevel();
-        }
-        LevelEditorLayer::onExit();
+    void onEnter() {
+        LevelEditorLayer::onEnter();
+        holdify::editor::clearAppliedLevelForDifferentEditor(this);
     }
 };
