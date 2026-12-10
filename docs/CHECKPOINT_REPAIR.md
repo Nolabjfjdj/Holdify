@@ -19,10 +19,10 @@ A checkpoint therefore cannot be restored by setting player coordinates or veloc
 
 1. Keep previously verified input edges strictly before the new checkpoint's anchor tick.
 2. Append the new checkpoint's input edges.
-3. Sort by physics tick.
-4. Reject unsupported button masks, invalid tick ranges, duplicate ticks, and non-alternating press/release edges.
+3. Sort by physics tick. This is required: gdsolver applies input latency before publishing checkpoint edges, so the first edge may legitimately occur just before the anchor tick.
+4. Reject unsupported button masks, negative/out-of-range ticks, duplicate ticks, and non-alternating press/release edges.
 
-This helper does not restore physics and does not acknowledge a checkpoint. It is intentionally separate from PlayLayer orchestration.
+This helper does not restore physics and does not acknowledge a checkpoint. Its seam ordering follows the pinned gdsolver `ckConsider` implementation, which truncates the base plan before `t0`, appends the latency-adjusted checkpoint edges, and sorts the combined flight. It is intentionally separate from PlayLayer orchestration.
 
 ## Repair limitation
 
