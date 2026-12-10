@@ -2,6 +2,8 @@
 
 #include <string>
 
+class LevelEditorLayer;
+
 namespace holdify::editor {
 
 bool applyConvertedLevel(
@@ -13,5 +15,6 @@ bool applyConvertedLevel(
 bool restoreConvertedLevel(std::string& error);
 bool hasAppliedLevel();
 void clearAppliedLevel();
+void clearAppliedLevelForDifferentEditor(LevelEditorLayer* editor);
 
 }
