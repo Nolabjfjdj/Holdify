@@ -112,7 +112,7 @@ conversion::BuildResult ReplayDriver::buildVerifiedHoldAuto(
 ) {
     conversion::BuildResult result;
     if (g_replay.state != ReplayState::TraceReady) {
-        result.error = "The conversion trace is not ready. The level must not be completed to build Hold Auto.";
+        result.error = "The temporary level must reach its finish with every planned input recorded before Hold Auto can be built.";
         return result;
     }
 
@@ -208,13 +208,6 @@ void ReplayDriver::afterStep(GJBaseGameLayer* layer) {
         return;
     }
 
-    if (g_replay.nextEdge == g_edges.size() &&
-        g_replay.transitions.size() == g_edges.size()) {
-        g_replay.state = ReplayState::TraceReady;
-        g_replay.error.clear();
-        return;
-    }
-
     ++g_replay.tick;
 }
 
@@ -224,7 +217,16 @@ bool ReplayDriver::interceptLevelComplete(GJBaseGameLayer* layer) {
     }
 
     if (g_replay.state == ReplayState::Running) {
-        fail("The game reached its end before the complete input trace was recorded.");
+        if (isCompleteReplayTrace(
+            g_replay.nextEdge,
+            g_edges.size(),
+            g_replay.transitions.size()
+        )) {
+            g_replay.state = ReplayState::TraceReady;
+            g_replay.error.clear();
+        } else {
+            fail("The temporary level reached its finish before every planned input edge was replayed.");
+        }
     }
 
     return true;
