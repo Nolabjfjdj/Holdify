@@ -1,6 +1,6 @@
 # Holdify
 
-**Holdify** is a Geometry Dash mod for Geode that aims to turn a level made in the editor into a Hold Auto level.
+**Holdify** is a Geometry Dash mod for Geode that converts supported levels made in the editor into Hold Auto levels.
 
 Instead of asking the player to complete the level, Holdify analyses a supported level, builds an input plan, checks that plan in a separate temporary gameplay scene, then creates the required Hold Auto Options Triggers in the editor.
 
@@ -15,7 +15,7 @@ Instead of asking the player to complete the level, Holdify analyses a supported
 
 ## Important: this is not a level-completion bot
 
-Holdify is intended to transform the level data into a Hold Auto setup. It must not beat the level, submit a completion, or award normal level progress as part of conversion. The temporary replay is a verification step only.
+Holdify transforms level data into a Hold Auto setup. It must not beat the level, submit a completion, or award normal level progress as part of conversion. The temporary replay is a verification step only.
 
 ## Compatibility
 
@@ -28,14 +28,15 @@ The platform packages are built separately. The build workflow combines the plat
 
 ## Current limitations
 
-Holdify is still an early development build. The conversion pipeline requires real in-game testing on each supported platform.
+Version 1.0.0 is the first functional release. Real in-game validation is still required on supported platforms, and not every level is currently supported.
 
-The current solver deliberately refuses unsupported level features instead of silently ignoring them. These include existing triggers, grouped or moving objects, slopes, and non-standard object classes. Dual-player conversion is disabled for now.
+The solver deliberately refuses unsupported level features instead of silently ignoring them. These include existing triggers, grouped or moving objects, slopes, and non-standard object classes. Dual-player conversion is disabled for now.
 
-A successful CI build confirms compilation and automated tests, not that every level can be converted correctly in Geometry Dash. Always keep a backup of an important level before testing a development build.
+A successful CI build confirms compilation and automated tests, not that every level can be converted correctly in Geometry Dash. Always keep a backup of an important level before conversion.
 
 ## Project
 
+- **Version:** 1.0.0
 - **Mod ID:** `mrbanane415.holdify`
 - **Creator:** MRBanane415
 - **Game version:** Geometry Dash 2.2091
