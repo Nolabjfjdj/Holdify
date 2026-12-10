@@ -1,5 +1,7 @@
 #include "checkpoint_plan.hpp"
 
+#include <algorithm>
+
 namespace holdify::verification {
 namespace {
 
@@ -44,36 +46,37 @@ CheckpointPlanResult buildCheckpointReplayPlan(
         return result;
     }
 
+    result.edges.reserve(verifiedPrefix.size() + checkpoint.edges.size());
     for (const auto& edge : verifiedPrefix) {
-        if (edge.tick >= checkpoint.startTick) {
-            result.error = "The verified prefix overlaps or extends beyond the checkpoint anchor.";
-            return result;
+        if (edge.tick < checkpoint.startTick) {
+            result.edges.push_back(edge);
         }
     }
 
-    result.edges = verifiedPrefix;
-    result.edges.reserve(verifiedPrefix.size() + checkpoint.edges.size());
-
-    long long previousCheckpointTick = -1;
     for (const auto& edge : checkpoint.edges) {
         if (edge.second != 0 && edge.second != 1) {
             result.edges.clear();
             result.error = "The solver checkpoint contains an unsupported button mask.";
             return result;
         }
-        if (edge.first < checkpoint.startTick || edge.first > checkpoint.endTick) {
+        if (edge.first < 0 || edge.first > checkpoint.endTick) {
             result.edges.clear();
-            result.error = "The solver checkpoint contains an input outside its anchor-to-end tick range.";
+            result.error = "The solver checkpoint contains an input outside its valid tick range.";
             return result;
         }
-        if (edge.first <= previousCheckpointTick) {
-            result.edges.clear();
-            result.error = "The solver checkpoint input edges are not strictly ordered.";
-            return result;
-        }
-        previousCheckpointTick = edge.first;
         result.edges.push_back({edge.first, edge.second == 1});
     }
+
+    // gdsolver converts input latency before publishing checkpoint edges. The first
+    // checkpoint edge may therefore precede t0; sort the seam exactly as its in-game
+    // checkpoint flight does instead of rejecting a valid latency-adjusted transition.
+    std::stable_sort(
+        result.edges.begin(),
+        result.edges.end(),
+        [](const InputEdge& left, const InputEdge& right) {
+            return left.tick < right.tick;
+        }
+    );
 
     if (!isValidInputSequence(result.edges)) {
         result.edges.clear();
