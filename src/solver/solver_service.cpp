@@ -215,7 +215,7 @@ void Service::run(std::string levelCsv, std::string planPath) {
                 diagnostic << " States processed: " << outcome.workStates << ".";
             }
 
-            if (outcome.resimWhy && outcome.resimWhy[0] != '\\0') {
+            if (outcome.resimWhy && outcome.resimWhy[0] != '\0') {
                 diagnostic << " Candidate replay stopped because: " << outcome.resimWhy << ".";
                 if (outcome.resimDead >= 0) {
                     diagnostic << " Replay tick: " << outcome.resimDead << ".";
