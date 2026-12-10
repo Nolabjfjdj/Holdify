@@ -43,9 +43,11 @@ LevelSource captureCurrentLevel() {
     csv << std::setprecision(9);
 
     for (auto* object : editor->m_objectVector) {
+        // Geometry Dash can leave null slots in the editor object vector after
+        // objects are removed. They are not serialized level objects and must
+        // not abort the export.
         if (!object) {
-            result.error = "The editor object list contains an invalid object reference.";
-            return result;
+            continue;
         }
 
         if (object->m_classType != GameObjectClassType::Game) {
