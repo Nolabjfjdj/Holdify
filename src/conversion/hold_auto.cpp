@@ -6,6 +6,7 @@
 #include <set>
 #include <sstream>
 #include <string_view>
+#include <system_error>
 
 namespace holdify::conversion {
 namespace {
@@ -27,15 +28,6 @@ std::string number(double value) {
     return result;
 }
 
-bool parseEditorLayer(const std::string& value, int& layer) {
-    const auto parsed = std::from_chars(
-        value.data(),
-        value.data() + value.size(),
-        layer
-    );
-    return parsed.ec == std::errc{} && parsed.ptr == value.data() + value.size() && layer >= 0;
-}
-
 bool findNextEditorLayer(const std::string& level, int& nextLayer) {
     const auto headerEnd = level.find(';');
     if (headerEnd == std::string::npos) {
@@ -51,8 +43,6 @@ bool findNextEditorLayer(const std::string& level, int& nextLayer) {
         if (objectEnd > start) {
             std::string_view object(level.data() + start, objectEnd - start);
             std::size_t fieldStart = 0;
-            bool foundLayer = false;
-
             while (fieldStart < object.size()) {
                 const auto keyEnd = object.find(',', fieldStart);
                 if (keyEnd == std::string_view::npos) {
@@ -81,7 +71,6 @@ bool findNextEditorLayer(const std::string& level, int& nextLayer) {
                         return false;
                     }
                     usedLayers.insert(layer);
-                    foundLayer = true;
                     break;
                 }
 
@@ -91,7 +80,6 @@ bool findNextEditorLayer(const std::string& level, int& nextLayer) {
                 fieldStart = valueEnd + 1;
             }
 
-            static_cast<void>(foundLayer);
         }
 
         if (end == std::string::npos) {
