@@ -10,6 +10,7 @@
 #include <exception>
 #include <filesystem>
 #include <mutex>
+#include <sstream>
 #include <thread>
 #include <utility>
 
@@ -190,9 +191,39 @@ void Service::run(std::string levelCsv, std::string planPath) {
         m_snapshot.message = "The search found a partial route, not a verified clear.";
     } else {
         m_snapshot.state = State::Failed;
-        m_snapshot.message = outcome.unsupported.empty()
-            ? "No complete candidate plan was found."
-            : outcome.unsupported;
+        if (!outcome.unsupported.empty()) {
+            m_snapshot.message = outcome.unsupported;
+        } else {
+            std::ostringstream diagnostic;
+            diagnostic << "No complete candidate plan was found.";
+
+            if (outcome.deepT >= 0) {
+                diagnostic << " Search reached tick " << outcome.deepT;
+                if (outcome.deepX >= 0.0) {
+                    diagnostic << " (x=" << outcome.deepX << ")";
+                }
+                diagnostic << ".";
+            } else {
+                diagnostic << " The search did not publish a surviving progress point.";
+            }
+
+            if (outcome.capHits > 0) {
+                diagnostic << " Search capacity limit hit " << outcome.capHits << " time(s).";
+            }
+
+            if (outcome.workStates > 0) {
+                diagnostic << " States processed: " << outcome.workStates << ".";
+            }
+
+            if (outcome.resimWhy && outcome.resimWhy[0] != '\\0') {
+                diagnostic << " Candidate replay stopped because: " << outcome.resimWhy << ".";
+                if (outcome.resimDead >= 0) {
+                    diagnostic << " Replay tick: " << outcome.resimDead << ".";
+                }
+            }
+
+            m_snapshot.message = diagnostic.str();
+        }
     }
 }
 
