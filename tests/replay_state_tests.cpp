@@ -14,6 +14,12 @@ int main() {
     assert(isTerminalReplayState(ReplayState::Cancelled));
     assert(isTerminalReplayState(ReplayState::LevelChanged));
 
+    using holdify::verification::isCompleteReplayTrace;
+    assert(!isCompleteReplayTrace(0, 0, 0));
+    assert(!isCompleteReplayTrace(2, 3, 2));
+    assert(!isCompleteReplayTrace(3, 3, 2));
+    assert(isCompleteReplayTrace(3, 3, 3));
+
     using holdify::verification::InputEdge;
     using holdify::verification::isValidReplayEdgeSequence;
     assert(!isValidReplayEdgeSequence({}));
