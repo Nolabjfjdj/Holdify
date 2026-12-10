@@ -3,6 +3,7 @@
 #include "input_plan.hpp"
 #include "../conversion/hold_auto.hpp"
 
+#include <cmath>
 #include <cstddef>
 #include <string>
 #include <vector>
@@ -59,6 +60,28 @@ struct ReplayTransition {
     bool pressed = false;
 };
 
+inline bool isValidRecordedReplayTrace(
+    const std::vector<InputEdge>& edges,
+    const std::vector<ReplayTransition>& transitions
+) {
+    if (!isValidReplayEdgeSequence(edges) || edges.size() != transitions.size()) {
+        return false;
+    }
+
+    for (std::size_t index = 0; index < edges.size(); ++index) {
+        const auto& edge = edges[index];
+        const auto& transition = transitions[index];
+        if (transition.tick != edge.tick ||
+            transition.pressed != edge.pressed ||
+            !std::isfinite(transition.x) ||
+            !std::isfinite(transition.y)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 struct ReplaySnapshot {
     ReplayState state = ReplayState::Idle;
     long long tick = 0;
@@ -69,14 +92,11 @@ struct ReplaySnapshot {
 
 class ReplayDriver {
 public:
-    // Call on the game thread immediately after resetting the target PlayLayer.
-    // The first following processCommands call is treated as physics tick zero.
     static bool armAfterReset(const std::vector<InputEdge>& edges);
     static void cancel();
     static ReplaySnapshot snapshot();
     static conversion::BuildResult buildVerifiedHoldAuto(const std::string& originalLevel, bool dual);
 
-    // Called only by the GJBaseGameLayer processCommands hook.
     static void beforeStep(GJBaseGameLayer* layer);
     static void afterStep(GJBaseGameLayer* layer);
     static bool interceptLevelComplete(GJBaseGameLayer* layer);
