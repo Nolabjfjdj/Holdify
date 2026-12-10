@@ -100,3 +100,9 @@ The Hold Auto builder now independently validates the verified trace before seri
 ## Replay terminal-state safety
 
 The temporary replay now freezes its own physics as soon as the driver reaches any terminal result: trace ready, death, failure, cancellation, or an unexpected PlayLayer change. This prevents a failed or cancelled candidate from continuing to simulate after the verifier has stopped injecting inputs. If the temporary PlayLayer exits while the driver is still running, the replay is marked as a level change instead of leaving a stale Running state that would block a later attempt. Completion suppression remains armed until the temporary PlayLayer exits, so the normal level-completion routine is still never invoked during the guarded replay.
+
+## Recorded replay trace integrity
+
+The replay-to-builder boundary now validates the complete recorded trace against the exact solver edge sequence. Every recorded transition must have the same physics tick and press/release state as its planned edge, and both recorded coordinates must be finite. A missing transition, reordered or mismatched tick, wrong button state, NaN, or infinite coordinate rejects conversion before any editor object is created. The pure validation helper is covered by the standalone CI test target.
+
+This integrity check does not implement the upstream checkpoint restore/repair loop. That loop remains disabled until Holdify can restore and judge the full game state safely. The current temporary replay still reaches the game's level-completion hook to establish that the candidate survives the complete level; the hook suppresses the original completion routine, so it does not award or save a completion. In-game behavior still requires device validation.
