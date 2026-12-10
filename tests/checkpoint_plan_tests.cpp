@@ -44,8 +44,14 @@ int main() {
     assert(!buildCheckpointReplayPlan(prefix, invalid).ok);
 
     invalid = checkpoint;
-    invalid.edges = {{14, 1}, {27, 0}};
+    invalid.edges = {{-1, 1}, {27, 0}};
     assert(!buildCheckpointReplayPlan(prefix, invalid).ok);
+
+    auto latencyAdjusted = checkpoint;
+    latencyAdjusted.edges = {{14, 1}, {27, 0}};
+    const auto latencySeam = buildCheckpointReplayPlan(prefix, latencyAdjusted);
+    assert(latencySeam.ok);
+    assert(latencySeam.edges[2].tick == 14 && latencySeam.edges[2].pressed);
 
     invalid = checkpoint;
     invalid.edges = {{19, 1}, {18, 0}};
@@ -64,7 +70,9 @@ int main() {
         {10, false},
         {16, true}
     };
-    assert(!buildCheckpointReplayPlan(overlappingPrefix, checkpoint).ok);
+    const auto truncatedPrefix = buildCheckpointReplayPlan(overlappingPrefix, checkpoint);
+    assert(truncatedPrefix.ok);
+    assert(truncatedPrefix.edges.size() == 5);
 
     const std::vector<InputEdge> heldPrefix{
         {0, true}
