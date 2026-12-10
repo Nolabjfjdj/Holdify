@@ -8,8 +8,7 @@ int main() {
 
     const std::vector<InputEdge> prefix{
         {0, true},
-        {10, false},
-        {20, true}
+        {10, false}
     };
 
     holdify::solver::Checkpoint checkpoint;
@@ -45,7 +44,11 @@ int main() {
     assert(!buildCheckpointReplayPlan(prefix, invalid).ok);
 
     invalid = checkpoint;
-    invalid.edges = {{19, 1}, {33, 0}};
+    invalid.edges = {{14, 1}, {27, 0}};
+    assert(!buildCheckpointReplayPlan(prefix, invalid).ok);
+
+    invalid = checkpoint;
+    invalid.edges = {{19, 1}, {18, 0}};
     assert(!buildCheckpointReplayPlan(prefix, invalid).ok);
 
     invalid = checkpoint;
@@ -55,6 +58,13 @@ int main() {
     invalid = checkpoint;
     invalid.edges = {{10, 1}, {27, 0}};
     assert(!buildCheckpointReplayPlan(prefix, invalid).ok);
+
+    const std::vector<InputEdge> overlappingPrefix{
+        {0, true},
+        {10, false},
+        {16, true}
+    };
+    assert(!buildCheckpointReplayPlan(overlappingPrefix, checkpoint).ok);
 
     const auto standalone = buildCheckpointReplayPlan({}, checkpoint);
     assert(standalone.ok);
