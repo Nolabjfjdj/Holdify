@@ -26,9 +26,11 @@ This helper does not restore physics and does not acknowledge a checkpoint. Its 
 
 ## Repair limitation
 
-The upstream gdsolver in-game repair loop does more than pass or reject a checkpoint. On a refuted flight it records the actual player anchor rows, cancels the active search, and starts a tail search from the game's real state. The pinned public API consumed by Holdify does not provide the corresponding game-state submission/re-anchor operation.
+The upstream gdsolver in-game repair loop does more than pass or reject a checkpoint. On a refuted flight it records the actual player anchor rows, cancels the active search, and starts a tail search from the game's real state. The pinned public API consumed by Holdify does not provide the corresponding game-state submission/re-anchor operation. Its `runVerified` calls report a flown input trace and its death/clear result for the solver's run telemetry; they do not import an anchor or restart a tail search from one.
 
-Consequently, a complete automatic re-anchor repair cannot honestly be implemented by calling `passCheckpoint`, changing player coordinates, or restarting the same model search. The safe behavior on a failed physical flight is to leave that checkpoint unacknowledged and cancel/reject the candidate. A future full repair integration needs a supported gdsolver API for importing the complete game-side anchor state, plus a PlayLayer flight state machine that can pause between checkpoint flights without terminating the conversion replay.
+The upstream in-game integration does not restore a checkpoint by assigning player coordinates either. It resets the level, replays the spliced plan from tick zero, pauses when the checkpoint's final input tick has been reached, and acknowledges only that flown checkpoint. If the player dies before that endpoint, it captures a broad `AnchorRow` from the live game, cancels the search, records fixups from the actual failed flight, and retries the solve. That game-side learning loop is not part of the public `dpcore.hpp` contract.
+
+Consequently, a complete automatic re-anchor repair cannot honestly be implemented by calling `passCheckpoint`, changing player coordinates, or restarting the same unchanged model search. The safe behavior on a failed physical flight is to leave that checkpoint unacknowledged and cancel/reject the candidate. A future full repair integration needs either a supported gdsolver API for submitting the captured game-side flight/fixups, or a maintained Holdify-side port of the required learning loop, plus a PlayLayer flight state machine that can pause between checkpoint flights without terminating the conversion replay.
 
 ## Protected code
 
