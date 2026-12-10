@@ -2,6 +2,9 @@
 
 A Geode mod for Geometry Dash 2.2091.
 
+**Current version: 1.0.0**  
+First functional release.
+
 Holdify adds a reversible editor action that converts a supported level into a hold-auto level. It calculates an input plan, verifies it in a temporary PlayLayer, and adds Options Triggers to the editor without invoking the level completion routine.
 
 ## Supported platforms
