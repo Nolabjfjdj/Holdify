@@ -408,6 +408,7 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
         const double segmentStartTime = segment.baseTimeOffset + segment.localStartTime;
         const double segmentEndTime = segment.baseTimeOffset + segment.localEndTime;
         constexpr double frameTimeTolerance = 1.0 / 48000.0;
+        bool segmentHasFrames = false;
         const auto collectTrack = [&](const std::vector<Frame>& frames, bool player2) -> bool {
             auto first = std::lower_bound(
                 frames.begin(), frames.end(), segmentStartTime,
@@ -419,9 +420,12 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
             );
 
             const size_t selectedCount = static_cast<size_t>(std::distance(first, last));
-            if (selectedCount == 0 && !frames.empty()) return false;
             totalFrames += selectedCount;
             if (totalFrames > 10'000'000u) return false;
+
+            if (selectedCount != 0) {
+                segmentHasFrames = true;
+            }
 
             bool& previousHold = player2 ? previousHoldP2 : previousHoldP1;
             double& lastX = player2 ? lastX2 : lastX1;
@@ -441,9 +445,11 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
         };
 
         if (!collectTrack(data.p1, false) || !collectTrack(data.p2, true)) {
-            result.error = totalFrames > 10'000'000u
-                ? "Le parcours APX dépasse la limite de frames autorisée."
-                : "Aucune frame ne correspond à la plage temporelle d'un segment APX.";
+            result.error = "Le parcours APX dépasse la limite de frames autorisée.";
+            return result;
+        }
+        if (!segmentHasFrames) {
+            result.error = "Aucune frame ne correspond à la plage temporelle d'un segment APX.";
             return result;
         }
     }
