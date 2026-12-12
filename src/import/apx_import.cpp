@@ -387,18 +387,25 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
         }
 
         const auto& frames = attempt->second;
+        if (static_cast<size_t>(segment.p1Frames) != frames.size()) {
+            result.error = "Le nombre total de frames d'une tentative APX ne correspond pas aux données enregistrées.";
+            return result;
+        }
+
+        const double segmentStartTime = segment.baseTimeOffset + segment.localStartTime;
+        const double segmentEndTime = segment.baseTimeOffset + segment.localEndTime;
         auto first = std::lower_bound(
-            frames.begin(), frames.end(), segment.localStartTime,
+            frames.begin(), frames.end(), segmentStartTime,
             [](const Frame& frame, double time) { return frame.time < time - 0.000001; }
         );
         auto last = std::upper_bound(
-            first, frames.end(), segment.localEndTime,
+            first, frames.end(), segmentEndTime,
             [](double time, const Frame& frame) { return time + 0.000001 < frame.time; }
         );
 
         const size_t selectedCount = static_cast<size_t>(std::distance(first, last));
-        if (selectedCount != static_cast<size_t>(segment.p1Frames)) {
-            result.error = "Le nombre de frames d'un segment APX ne correspond pas à ses données temporelles. Import annulé pour éviter de décaler les clics.";
+        if (selectedCount == 0) {
+            result.error = "Aucune frame ne correspond à la plage temporelle d'un segment APX.";
             return result;
         }
 
