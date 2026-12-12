@@ -170,11 +170,9 @@ void ConversionController::importApxFile(const std::string& path) {
         return;
     }
 
-    const auto source = captureCurrentLevel();
-    if (!source.ok) {
-        showMessage(source.error.empty()
-            ? "Impossible de capturer le niveau actuel."
-            : source.error);
+    const std::string source = m_editor->getLevelString();
+    if (source.empty() || source.find(';') == std::string::npos) {
+        showMessage("Impossible de lire les données du niveau actuel.");
         return;
     }
 
@@ -185,7 +183,7 @@ void ConversionController::importApxFile(const std::string& path) {
     }
 
     const auto converted = conversion::buildHoldAuto(
-        source.raw,
+        source,
         imported.transitions,
         m_editor->m_level->m_twoPlayerMode
     );
@@ -195,12 +193,12 @@ void ConversionController::importApxFile(const std::string& path) {
     }
 
     std::string error;
-    if (!applyConvertedLevel(source.raw, converted.level, error)) {
+    if (!applyConvertedLevel(source, converted.level, error)) {
         showMessage(error);
         return;
     }
 
-    m_original = source.raw;
+    m_original = source;
     refreshButton();
     showMessage(
         "Import APX terminé. " +
