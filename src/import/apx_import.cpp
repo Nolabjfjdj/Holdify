@@ -45,12 +45,6 @@ struct Session {
     std::vector<Segment> segments;
 };
 
-struct AttemptData {
-    std::vector<Frame> p1;
-    std::vector<Frame> p2;
-    double baseTimeOffset = 0.0;
-};
-
 class Reader {
 public:
     explicit Reader(const std::vector<uint8_t>& bytes) : m_bytes(bytes) {}
@@ -162,7 +156,7 @@ bool readTrack(
 bool readAttempt(
     Reader& reader,
     uint32_t chunkSize,
-    std::unordered_map<int32_t, AttemptData>& attempts
+    std::unordered_map<int32_t, std::vector<Frame>>& attempts
 ) {
     const size_t start = reader.position();
     uint32_t serial = 0;
@@ -186,13 +180,14 @@ bool readAttempt(
         !std::isfinite(startX) || !std::isfinite(startY) ||
         p1Count > kMaxFrames || p2Count > kMaxFrames) return false;
 
-    double baseTimeOffset = 0.0;
     if (streamVersion == kAttemptVersionV1) {
         int32_t checkpointId = 0;
+        double baseTimeOffset = 0.0;
         uint64_t seed = 0;
         if (!reader.read(checkpointId) || !reader.read(baseTimeOffset) || !reader.read(seed)) return false;
         if (!std::isfinite(baseTimeOffset)) return false;
     } else if (streamVersion == kAttemptVersionV2) {
+        double baseTimeOffset = 0.0;
         uint64_t seed = 0;
         if (!reader.read(baseTimeOffset) || !reader.read(seed) || !std::isfinite(baseTimeOffset)) return false;
     } else {
@@ -204,11 +199,7 @@ bool readAttempt(
     if (!readTrack(reader, p1Count, p1) || !readTrack(reader, p2Count, p2)) return false;
     if (reader.position() - start != chunkSize) return false;
 
-    AttemptData data;
-    data.p1 = std::move(p1);
-    data.p2 = std::move(p2);
-    data.baseTimeOffset = baseTimeOffset;
-    return attempts.emplace(static_cast<int32_t>(serial), std::move(data)).second;
+    return attempts.emplace(static_cast<int32_t>(serial), std::move(p1)).second;
 }
 
 bool readPath(
@@ -334,7 +325,7 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
         return result;
     }
 
-    std::unordered_map<int32_t, AttemptData> attempts;
+    std::unordered_map<int32_t, std::vector<Frame>> attempts;
     Session selectedSession;
     bool foundPath = false;
 
@@ -378,88 +369,70 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
         }
     );
 
-    struct TimedTransition {
-        double time = 0.0;
-        conversion::InputTransition transition;
-    };
-
-    std::vector<TimedTransition> timedTransitions;
-    bool previousHoldP1 = false;
-    bool previousHoldP2 = false;
-    double lastX1 = 0.0;
-    double lastY1 = 0.0;
-    double lastX2 = 0.0;
-    double lastY2 = 0.0;
+    bool previousHold = false;
+    double lastX = 0.0;
+    double lastY = 0.0;
     size_t totalFrames = 0;
 
     for (const auto& segment : selectedSession.segments) {
+        if (segment.p2Frames != 0) {
+            result.error = "Le parcours sélectionné contient des frames du joueur 2. L'import dual n'est pas encore pris en charge.";
+            return result;
+        }
+
         const auto attempt = attempts.find(segment.ownerSerial);
         if (attempt == attempts.end()) {
             result.error = "Une tentative référencée par le parcours est absente du fichier APX.";
             return result;
         }
 
-        const auto& data = attempt->second;
-        if (static_cast<size_t>(segment.p1Frames) != data.p1.size() ||
-            static_cast<size_t>(segment.p2Frames) != data.p2.size()) {
+        const auto& frames = attempt->second;
+        if (static_cast<size_t>(segment.p1Frames) != frames.size()) {
             result.error = "Le nombre total de frames d'une tentative APX ne correspond pas aux données enregistrées.";
             return result;
         }
 
         const double segmentStartTime = segment.baseTimeOffset + segment.localStartTime;
         const double segmentEndTime = segment.baseTimeOffset + segment.localEndTime;
-        const auto collectTrack = [&](const std::vector<Frame>& frames, bool player2) -> bool {
-            auto first = std::lower_bound(
-                frames.begin(), frames.end(), segmentStartTime,
-                [](const Frame& frame, double time) { return frame.time < time - 0.000001; }
-            );
-            auto last = std::upper_bound(
-                first, frames.end(), segmentEndTime,
-                [](double time, const Frame& frame) { return time + 0.000001 < frame.time; }
-            );
+        auto first = std::lower_bound(
+            frames.begin(), frames.end(), segmentStartTime,
+            [](const Frame& frame, double time) { return frame.time < time - 0.000001; }
+        );
+        auto last = std::upper_bound(
+            first, frames.end(), segmentEndTime,
+            [](double time, const Frame& frame) { return time + 0.000001 < frame.time; }
+        );
 
-            const size_t selectedCount = static_cast<size_t>(std::distance(first, last));
-            if (selectedCount == 0 && !frames.empty()) return false;
-            totalFrames += selectedCount;
-            if (totalFrames > 10'000'000u) return false;
-
-            bool& previousHold = player2 ? previousHoldP2 : previousHoldP1;
-            double& lastX = player2 ? lastX2 : lastX1;
-            double& lastY = player2 ? lastY2 : lastY1;
-            for (auto frame = first; frame != last; ++frame) {
-                lastX = frame->x;
-                lastY = frame->y;
-                if (frame->hold != previousHold) {
-                    timedTransitions.push_back({
-                        frame->time,
-                        {frame->x, frame->y, frame->hold, player2}
-                    });
-                    previousHold = frame->hold;
-                }
-            }
-            return true;
-        };
-
-        if (!collectTrack(data.p1, false) || !collectTrack(data.p2, true)) {
-            result.error = totalFrames > 10'000'000u
-                ? "Le parcours APX dépasse la limite de frames autorisée."
-                : "Aucune frame ne correspond à la plage temporelle d'un segment APX.";
+        const size_t selectedCount = static_cast<size_t>(std::distance(first, last));
+        if (selectedCount == 0) {
+            result.error = "Aucune frame ne correspond à la plage temporelle d'un segment APX.";
             return result;
+        }
+
+        totalFrames += selectedCount;
+        if (totalFrames > 10'000'000u) {
+            result.error = "Le parcours APX dépasse la limite de frames autorisée.";
+            return result;
+        }
+
+        for (auto frame = first; frame != last; ++frame) {
+            lastX = frame->x;
+            lastY = frame->y;
+            if (frame->hold != previousHold) {
+                result.transitions.push_back({
+                    frame->x,
+                    frame->y,
+                    frame->hold,
+                    false
+                });
+                previousHold = frame->hold;
+            }
         }
     }
 
-    std::stable_sort(
-        timedTransitions.begin(),
-        timedTransitions.end(),
-        [](const TimedTransition& left, const TimedTransition& right) {
-            return left.time < right.time;
-        }
-    );
-    result.transitions.reserve(timedTransitions.size() + 2);
-    for (const auto& timed : timedTransitions) result.transitions.push_back(timed.transition);
-
-    if (previousHoldP1) result.transitions.push_back({lastX1, lastY1, false, false});
-    if (previousHoldP2) result.transitions.push_back({lastX2, lastY2, false, true});
+    if (previousHold) {
+        result.transitions.push_back({lastX, lastY, false, false});
+    }
 
     if (result.transitions.empty()) {
         result.error = "Aucun changement d'état de clic n'a été trouvé dans le parcours APX.";

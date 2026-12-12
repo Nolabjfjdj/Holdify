@@ -237,7 +237,7 @@ BuildResult buildHoldAuto(
         generated << ';';
     }
 
-    generated << makeOptionsTrigger(-15.0, -15.0, false, true, editorLayer) << ';';
+    generated << makeOptionsTrigger(-15.0, -15.0, false, true, editorLayer, false) << ';';
 
     for (const auto& transition : transitions) {
         generated << makeOptionsTrigger(
