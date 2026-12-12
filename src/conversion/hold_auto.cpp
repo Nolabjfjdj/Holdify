@@ -13,7 +13,7 @@ namespace {
 
 std::string number(double value) {
     std::ostringstream stream;
-    stream << std::fixed << std::setprecision(3) << value;
+    stream << std::fixed << std::setprecision(6) << value;
     std::string result = stream.str();
 
     while (!result.empty() && result.back() == '0') {
