@@ -10,6 +10,7 @@ struct InputTransition {
     double y = 0.0;
     bool pressed = false;
     bool player2 = false;
+    double time = 0.0;
 };
 
 struct BuildResult {

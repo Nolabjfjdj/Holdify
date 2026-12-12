@@ -21,6 +21,22 @@ int main() {
     assert(built.level.find(",2,100,3,90,36,1,20,1,165,-1;") != std::string::npos);
     assert(built.level.find(",2,120,3,110,36,1,20,1,165,1,4,1;") != std::string::npos);
 
+    const std::vector<InputTransition> samePositionFramePerfect{
+        {90.0, 180.0, true, false, 1.000},
+        {100.0, 180.0, false, false, 1.010},
+        {100.0, 180.0, true, false, 1.012}
+    };
+    const auto precise = buildHoldAuto(original, samePositionFramePerfect, false);
+    assert(precise.ok);
+    assert(precise.level.find(",57,1,62,1,165,-1") != std::string::npos);
+    assert(precise.level.find("1,1268,2,100,3,90,20,1,51,1,63,0.002;") != std::string::npos);
+
+    const std::string occupiedGroups = "level-metadata;1,1,2,0,3,0,57,1;";
+    const auto preciseWithOccupiedGroup = buildHoldAuto(occupiedGroups, samePositionFramePerfect, false);
+    assert(preciseWithOccupiedGroup.ok);
+    assert(preciseWithOccupiedGroup.level.find(",57,2,62,1") != std::string::npos);
+    assert(preciseWithOccupiedGroup.level.find(",51,2,63,0.002;") != std::string::npos);
+
     const std::string occupiedLayers = "level-metadata;1,1,2,0,3,0,20,1;1,1,2,30,3,0,20,2;";
     const auto nextLayer = buildHoldAuto(occupiedLayers, trace, false);
     assert(nextLayer.ok);

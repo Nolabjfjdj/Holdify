@@ -387,8 +387,10 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
     bool previousHoldP2 = false;
     double lastX1 = 0.0;
     double lastY1 = 0.0;
+    double lastTime1 = 0.0;
     double lastX2 = 0.0;
     double lastY2 = 0.0;
+    double lastTime2 = 0.0;
     size_t totalFrames = 0;
 
     for (const auto& segment : selectedSession.segments) {
@@ -430,13 +432,15 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
             bool& previousHold = player2 ? previousHoldP2 : previousHoldP1;
             double& lastX = player2 ? lastX2 : lastX1;
             double& lastY = player2 ? lastY2 : lastY1;
+            double& lastTime = player2 ? lastTime2 : lastTime1;
             for (auto frame = first; frame != last; ++frame) {
                 lastX = frame->x;
                 lastY = frame->y;
+                lastTime = frame->time;
                 if (frame->hold != previousHold) {
                     timedTransitions.push_back({
                         frame->time,
-                        {frame->x, frame->y, frame->hold, player2}
+                        {frame->x, frame->y, frame->hold, player2, frame->time}
                     });
                     previousHold = frame->hold;
                 }
@@ -464,8 +468,8 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
     result.transitions.reserve(timedTransitions.size() + 2);
     for (const auto& timed : timedTransitions) result.transitions.push_back(timed.transition);
 
-    if (previousHoldP1) result.transitions.push_back({lastX1, lastY1, false, false});
-    if (previousHoldP2) result.transitions.push_back({lastX2, lastY2, false, true});
+    if (previousHoldP1) result.transitions.push_back({lastX1, lastY1, false, false, lastTime1});
+    if (previousHoldP2) result.transitions.push_back({lastX2, lastY2, false, true, lastTime2});
 
     if (result.transitions.empty()) {
         result.error = "Aucun changement d'état de clic n'a été trouvé dans le parcours APX.";
