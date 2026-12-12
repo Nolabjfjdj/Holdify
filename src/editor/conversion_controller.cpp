@@ -4,6 +4,8 @@
 #include "level_copy.hpp"
 #include "level_source.hpp"
 
+#include "../import/apx_import.hpp"
+
 #include "../solver/solver_service.hpp"
 #include "../verification/replay_driver.hpp"
 
@@ -12,6 +14,8 @@
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/binding/PlayLayer.hpp>
+#include <Geode/utils/async.hpp>
+#include <Geode/utils/file.hpp>
 
 #include <algorithm>
 
@@ -67,15 +71,31 @@ bool ConversionController::init(LevelEditorLayer* editor) {
     });
     m_button->addChild(m_cross, 10);
 
+    auto* apxSprite = ButtonSprite::create("APX", 0.8f);
+    if (!apxSprite) {
+        return false;
+    }
+
+    m_apxButton = CCMenuItemSpriteExtra::create(
+        apxSprite,
+        this,
+        menu_selector(ConversionController::onApxButton)
+    );
+    if (!m_apxButton) {
+        return false;
+    }
+
     auto* menu = CCMenu::create();
     if (!menu) {
         return false;
     }
     menu->addChild(m_button);
+    menu->addChild(m_apxButton);
 
     const auto size = CCDirector::sharedDirector()->getWinSize();
     menu->setPosition({0.0f, 0.0f});
     m_button->setPosition({size.width - 42.0f, size.height - 82.0f});
+    m_apxButton->setPosition({size.width - 112.0f, size.height - 82.0f});
     addChild(menu, 1000);
 
     refreshButton();
@@ -110,6 +130,83 @@ void ConversionController::onButton(cocos2d::CCObject*) {
     if (popup) {
         popup->show();
     }
+}
+
+void ConversionController::onApxButton(cocos2d::CCObject*) {
+    if (m_phase != Phase::Idle) {
+        return;
+    }
+    if (hasAppliedLevel()) {
+        showMessage("Restaure d'abord le niveau converti avant d'importer un autre parcours.");
+        return;
+    }
+
+    geode::utils::file::FilePickOptions options;
+    options.filters.push_back({"Attempt Playback", {"*.apx"}});
+    Ref<ConversionController> safeThis(this);
+
+    geode::async::spawn(
+        geode::utils::file::pick(geode::utils::file::PickMode::OpenFile, options),
+        [safeThis](geode::utils::file::PickResult picked) {
+            if (!safeThis) {
+                return;
+            }
+            if (picked.isErr()) {
+                safeThis->showMessage("La sélection du fichier APX a échoué.");
+                return;
+            }
+            auto selected = picked.unwrap();
+            if (!selected) {
+                return;
+            }
+            safeThis->importApxFile(selected->string());
+        }
+    );
+}
+
+void ConversionController::importApxFile(const std::string& path) {
+    if (!m_editor || LevelEditorLayer::get() != m_editor || !m_editor->m_level) {
+        showMessage("L'éditeur de niveau n'est plus disponible.");
+        return;
+    }
+
+    const auto source = captureCurrentLevel();
+    if (!source.ok) {
+        showMessage(source.error.empty()
+            ? "Impossible de capturer le niveau actuel."
+            : source.error);
+        return;
+    }
+
+    const auto imported = importing::importApxPracticePath(path);
+    if (!imported.ok) {
+        showMessage(imported.error);
+        return;
+    }
+
+    const auto converted = conversion::buildHoldAuto(
+        source.raw,
+        imported.transitions,
+        m_editor->m_level->m_twoPlayerMode
+    );
+    if (!converted.ok) {
+        showMessage(converted.error);
+        return;
+    }
+
+    std::string error;
+    if (!applyConvertedLevel(source.raw, converted.level, error)) {
+        showMessage(error);
+        return;
+    }
+
+    m_original = source.raw;
+    refreshButton();
+    showMessage(
+        "Import APX terminé. " +
+        std::to_string(imported.transitions.size()) +
+        " changements d'état de clic ont été importés."
+    );
 }
 
 void ConversionController::FLAlert_Clicked(FLAlertLayer*, bool btn2) {

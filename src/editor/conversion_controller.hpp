@@ -22,6 +22,7 @@ public:
     void onEnter() override;
     void onExit() override;
     void onButton(cocos2d::CCObject* sender);
+    void onApxButton(cocos2d::CCObject* sender);
     void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) override;
 
     static void finishReplay();
@@ -35,6 +36,7 @@ private:
     };
 
     void beginConversion();
+    void importApxFile(const std::string& path);
     void launchReplay(const std::vector<holdify::verification::InputEdge>& edges);
     void finishReplayInternal();
     void applyPendingResult();
@@ -43,6 +45,7 @@ private:
 
     LevelEditorLayer* m_editor = nullptr;
     CCMenuItemSpriteExtra* m_button = nullptr;
+    CCMenuItemSpriteExtra* m_apxButton = nullptr;
     cocos2d::CCLabelBMFont* m_cross = nullptr;
     Phase m_phase = Phase::Idle;
     std::string m_original;
