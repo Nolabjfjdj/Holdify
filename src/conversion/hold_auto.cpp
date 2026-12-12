@@ -214,7 +214,7 @@ BuildResult buildHoldAuto(
             return result;
         }
         if (transition.player2 && !dual) {
-            result.error = "The input trace contains Player 2 transitions, but the level is not in dual mode.";
+            result.error = "The input trace contains Player 2 transitions, but the level is not in 2-player mode.";
             return result;
         }
 

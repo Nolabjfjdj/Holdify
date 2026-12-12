@@ -51,6 +51,8 @@ private:
     std::string m_original;
     std::string m_pendingConverted;
     std::string m_pendingError;
+    bool m_originalTwoPlayerMode = false;
+    bool m_changedTwoPlayerMode = false;
 };
 
 }

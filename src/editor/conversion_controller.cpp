@@ -115,6 +115,10 @@ void ConversionController::onButton(cocos2d::CCObject*) {
             showMessage(error);
             return;
         }
+        if (m_changedTwoPlayerMode && m_editor && m_editor->m_level) {
+            m_editor->m_level->m_twoPlayerMode = m_originalTwoPlayerMode;
+            m_changedTwoPlayerMode = false;
+        }
         refreshButton();
         showMessage("Le niveau original a été restauré.");
         return;
@@ -170,15 +174,33 @@ void ConversionController::importApxFile(const std::string& path) {
         return;
     }
 
-    const std::string source = m_editor->getLevelString();
-    if (source.empty() || source.find(';') == std::string::npos) {
-        showMessage("Impossible de lire les données du niveau actuel.");
-        return;
-    }
-
     const auto imported = importing::importApxPracticePath(path);
     if (!imported.ok) {
         showMessage(imported.error);
+        return;
+    }
+
+    const bool hasPlayer2Transitions = std::any_of(
+        imported.transitions.begin(),
+        imported.transitions.end(),
+        [](const conversion::InputTransition& transition) {
+            return transition.player2;
+        }
+    );
+
+    m_originalTwoPlayerMode = m_editor->m_level->m_twoPlayerMode;
+    m_changedTwoPlayerMode = hasPlayer2Transitions && !m_originalTwoPlayerMode;
+    if (m_changedTwoPlayerMode) {
+        m_editor->m_level->m_twoPlayerMode = true;
+    }
+
+    const std::string source = m_editor->getLevelString();
+    if (source.empty() || source.find(';') == std::string::npos) {
+        if (m_changedTwoPlayerMode) {
+            m_editor->m_level->m_twoPlayerMode = m_originalTwoPlayerMode;
+            m_changedTwoPlayerMode = false;
+        }
+        showMessage("Impossible de lire les données du niveau actuel.");
         return;
     }
 
@@ -188,12 +210,20 @@ void ConversionController::importApxFile(const std::string& path) {
         m_editor->m_level->m_twoPlayerMode
     );
     if (!converted.ok) {
+        if (m_changedTwoPlayerMode) {
+            m_editor->m_level->m_twoPlayerMode = m_originalTwoPlayerMode;
+            m_changedTwoPlayerMode = false;
+        }
         showMessage(converted.error);
         return;
     }
 
     std::string error;
     if (!applyConvertedLevel(source, converted.level, error)) {
+        if (m_changedTwoPlayerMode) {
+            m_editor->m_level->m_twoPlayerMode = m_originalTwoPlayerMode;
+            m_changedTwoPlayerMode = false;
+        }
         showMessage(error);
         return;
     }
@@ -203,7 +233,8 @@ void ConversionController::importApxFile(const std::string& path) {
     showMessage(
         "Import APX terminé. " +
         std::to_string(imported.transitions.size()) +
-        " changements d'état de clic ont été importés."
+        " changements d'état de clic ont été importés." +
+        (hasPlayer2Transitions ? " Le mode 2 joueurs a été activé pour ce parcours." : "")
     );
 }
 
