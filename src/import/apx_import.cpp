@@ -405,8 +405,8 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
             return result;
         }
 
-        const double segmentStartTime = segment.baseTimeOffset + segment.localStartTime;
-        const double segmentEndTime = segment.baseTimeOffset + segment.localEndTime;
+        const double segmentStartTime = segment.localStartTime;
+        const double segmentEndTime = segment.localEndTime;
         const auto collectTrack = [&](const std::vector<Frame>& frames, bool player2) -> bool {
             auto first = std::lower_bound(
                 frames.begin(), frames.end(), segmentStartTime,
