@@ -334,7 +334,8 @@ BuildResult buildHoldAuto(
         const double delta = transition.time - position.firstTime;
         if (delta <= 0.0) continue;
         const double delay = std::round(delta * 10000.0) / 10000.0;
-        if (delay <= 0.0 || std::abs(delay - delta) > 0.000050001) {
+        constexpr double apxTimeQuantum = 1.0 / 48000.0;
+        if (delay <= 0.0 || std::abs(delay - delta) > apxTimeQuantum) {
             result.error = "Deux changements de clic au même endroit sont trop rapprochés pour être reproduits précisément par les déclencheurs du jeu.";
             return result;
         }
@@ -356,8 +357,9 @@ BuildResult buildHoldAuto(
     bool seenP1 = false;
     bool seenP2 = false;
     for (const auto& transition : transitions) {
-        if (!std::isfinite(transition.x) || !std::isfinite(transition.y)) {
-            result.error = "The input trace contains an invalid coordinate.";
+        if (!std::isfinite(transition.x) || !std::isfinite(transition.y) ||
+            !std::isfinite(transition.time) || transition.time < 0.0) {
+            result.error = "The input trace contains an invalid coordinate or timestamp.";
             return result;
         }
         if (transition.player2 && !dual) {

@@ -31,6 +31,13 @@ int main() {
     assert(precise.level.find(",57,1,62,1,165,-1") != std::string::npos);
     assert(precise.level.find("1,1268,2,100,3,90,20,1,51,1,63,0.002;") != std::string::npos);
 
+    const std::vector<InputTransition> subDelayPrecision{
+        {90.0, 180.0, true, false, 1.000},
+        {100.0, 180.0, false, false, 1.001},
+        {100.0, 180.0, true, false, 1.001 + (1.0 / 48000.0)}
+    };
+    assert(!buildHoldAuto(original, subDelayPrecision, false).ok);
+
     const std::string occupiedGroups = "level-metadata;1,1,2,0,3,0,57,1;";
     const auto preciseWithOccupiedGroup = buildHoldAuto(occupiedGroups, samePositionFramePerfect, false);
     assert(preciseWithOccupiedGroup.ok);
