@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <limits>
+#include <iostream>
 #include <string>
 #include <vector>
 
@@ -17,6 +18,7 @@ int main() {
     const auto built = buildHoldAuto(original, trace, false);
     assert(built.ok);
     assert(built.level.rfind(original, 0) == 0);
+    std::cerr << built.level << '\n';
     assert(built.level.find("1,2899,2,-15,3,-15,155,1,36,1,165,1,199,1,20,1,61,0;") != std::string::npos);
     assert(built.level.find(",2,100,3,90,36,1,20,1,165,-1;") != std::string::npos);
     assert(built.level.find(",2,120,3,110,36,1,20,1,165,1,4,1;") != std::string::npos);
