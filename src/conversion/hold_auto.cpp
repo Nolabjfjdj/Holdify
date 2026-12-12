@@ -198,7 +198,7 @@ BuildResult buildHoldAuto(
         return result;
     }
 
-remove dual reject    int editorLayer = 0;
+    int editorLayer = 0;
     if (!findNextEditorLayer(originalLevel, editorLayer)) {
         result.error = "Holdify could not determine a free editor layer for its Options Triggers.";
         return result;
