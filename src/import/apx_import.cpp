@@ -306,8 +306,8 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
     }
 
     std::vector<uint8_t> bytes(
-        std::istreambuf_iterator<char>(file),
-        std::istreambuf_iterator<char>()
+        (std::istreambuf_iterator<char>(file)),
+        std::istreambuf_iterator<char>{}
     );
     if (bytes.size() < 8) {
         result.error = "Le fichier APX est incomplet.";
