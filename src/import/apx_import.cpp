@@ -405,16 +405,17 @@ ApxImportResult importApxPracticePath(const std::filesystem::path& path) {
             return result;
         }
 
-        const double segmentStartTime = segment.localStartTime;
-        const double segmentEndTime = segment.localEndTime;
+        const double segmentStartTime = segment.baseTimeOffset + segment.localStartTime;
+        const double segmentEndTime = segment.baseTimeOffset + segment.localEndTime;
+        constexpr double frameTimeTolerance = 1.0 / 48000.0;
         const auto collectTrack = [&](const std::vector<Frame>& frames, bool player2) -> bool {
             auto first = std::lower_bound(
                 frames.begin(), frames.end(), segmentStartTime,
-                [](const Frame& frame, double time) { return frame.time < time - 0.000001; }
+                [](const Frame& frame, double time) { return frame.time < time - frameTimeTolerance; }
             );
             auto last = std::upper_bound(
                 first, frames.end(), segmentEndTime,
-                [](double time, const Frame& frame) { return time + 0.000001 < frame.time; }
+                [](double time, const Frame& frame) { return time + frameTimeTolerance < frame.time; }
             );
 
             const size_t selectedCount = static_cast<size_t>(std::distance(first, last));
