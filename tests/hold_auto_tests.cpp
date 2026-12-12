@@ -2,7 +2,6 @@
 
 #include <cassert>
 #include <limits>
-#include <iostream>
 #include <string>
 #include <vector>
 
@@ -18,7 +17,6 @@ int main() {
     const auto built = buildHoldAuto(original, trace, false);
     assert(built.ok);
     assert(built.level.rfind(original, 0) == 0);
-    std::cerr << built.level << '\n';
     assert(built.level.find("1,2899,2,-15,3,-15,155,1,36,1,165,1,199,1,20,1,61,0;") != std::string::npos);
     assert(built.level.find(",2,100,3,90,36,1,20,1,165,-1;") != std::string::npos);
     assert(built.level.find(",2,120,3,110,36,1,20,1,165,1,4,1;") != std::string::npos);
@@ -41,8 +39,19 @@ int main() {
     assert(!emptyTrace.ok);
     assert(emptyTrace.level.empty());
 
-    const auto dual = buildHoldAuto(original, trace, true);
-    assert(!dual.ok);
+    const std::vector<InputTransition> dualTrace{
+        {100.0, 180.0, true, false},
+        {105.0, 185.0, true, true},
+        {120.0, 200.0, false, false},
+        {125.0, 205.0, false, true}
+    };
+    const auto dual = buildHoldAuto(original, dualTrace, true);
+    assert(dual.ok);
+    assert(dual.level.find(",165,-1") != std::string::npos);
+    assert(dual.level.find(",199,-1") != std::string::npos);
+    assert(dual.level.find(",165,1,4,1;") != std::string::npos);
+    assert(dual.level.find(",199,1,4,1;") != std::string::npos);
+    assert(!buildHoldAuto(original, dualTrace, false).ok);
 
     const std::vector<InputTransition> invalidTrace{
         {0.0, 0.0, true, false},
