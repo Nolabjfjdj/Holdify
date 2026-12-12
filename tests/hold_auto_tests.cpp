@@ -39,8 +39,21 @@ int main() {
     assert(!emptyTrace.ok);
     assert(emptyTrace.level.empty());
 
-    const auto dual = buildHoldAuto(original, trace, true);
-    assert(!dual.ok);
+    const std::vector<InputTransition> dualTrace{
+        {100.0, 180.0, true, false},
+        {105.0, 185.0, true, true},
+        {120.0, 200.0, false, false},
+        {125.0, 205.0, false, true}
+    };
+    const auto dual = buildHoldAuto(original, dualTrace, true);
+    assert(dual.ok);
+    assert(dual.level.find(",165,-1") != std::string::npos);
+    assert(dual.level.find(",199,-1") != std::string::npos);
+    assert(dual.level.find(",165,1") != std::string::npos);
+    assert(dual.level.find(",199,1") != std::string::npos);
+
+    const auto unexpectedPlayerTwo = buildHoldAuto(original, dualTrace, false);
+    assert(!unexpectedPlayerTwo.ok);
 
     const std::vector<InputTransition> invalidTrace{
         {0.0, 0.0, true, false},

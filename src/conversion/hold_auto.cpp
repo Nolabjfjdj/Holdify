@@ -100,7 +100,8 @@ std::string makeOptionsTrigger(
     double y,
     bool pressed,
     bool initial,
-    int editorLayer
+    int editorLayer,
+    bool player2
 ) {
     std::ostringstream object;
     object << "1,2899,2," << number(x) << ",3," << number(y);
@@ -113,7 +114,7 @@ std::string makeOptionsTrigger(
 
     object << ",36,1,20," << editorLayer;
     const char* value = pressed ? "-1" : "1";
-    object << ",165," << value << ",199," << value;
+    object << (player2 ? ",199," : ",165,") << value;
 
     if (!pressed) {
         object << ",4,1";
@@ -197,36 +198,36 @@ BuildResult buildHoldAuto(
         return result;
     }
 
-    if (dual) {
-        result.error = "Dual-mode Options Trigger conversion is not enabled because the reference implementation documents a dual-mode trigger bug.";
-        return result;
-    }
-
     int editorLayer = 0;
     if (!findNextEditorLayer(originalLevel, editorLayer)) {
         result.error = "Holdify could not determine a free editor layer for its Options Triggers.";
         return result;
     }
 
-    bool previousPressed = false;
-    bool firstTransition = true;
+    bool previousPressedP1 = false;
+    bool previousPressedP2 = false;
+    bool seenP1 = false;
+    bool seenP2 = false;
     for (const auto& transition : transitions) {
         if (!std::isfinite(transition.x) || !std::isfinite(transition.y)) {
             result.error = "The input trace contains an invalid coordinate.";
             return result;
         }
-        if (transition.player2) {
-            result.error = "The current Hold Auto builder accepts only player 1 transitions.";
+        if (transition.player2 && !dual) {
+            result.error = "The input trace contains Player 2 transitions, but the level is not in dual mode.";
             return result;
         }
+
+        bool& previousPressed = transition.player2 ? previousPressedP2 : previousPressedP1;
+        bool& seen = transition.player2 ? seenP2 : seenP1;
         if (transition.pressed == previousPressed) {
-            result.error = firstTransition
-                ? "The verified trace must begin with a press transition."
+            result.error = !seen
+                ? "Each player's verified trace must begin with a press transition."
                 : "The verified trace contains a repeated button state instead of a press/release transition.";
             return result;
         }
         previousPressed = transition.pressed;
-        firstTransition = false;
+        seen = true;
     }
 
     std::ostringstream generated;
@@ -244,7 +245,8 @@ BuildResult buildHoldAuto(
             transition.y - 90.0,
             transition.pressed,
             false,
-            editorLayer
+            editorLayer,
+            transition.player2
         ) << ';';
     }
 
